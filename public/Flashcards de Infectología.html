@@ -17,7 +17,7 @@ h1{font:600 1.3rem Georgia,"Times New Roman",serif;margin:4px 0 12px}
 .chips button[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0;color:var(--mute);font-size:.9rem;gap:8px;flex-wrap:wrap}
 .bar label{display:flex;gap:6px;align-items:center}
-#card{position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;width:100%;height:55vh;max-height:520px;min-height:200px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:20px;font:inherit;cursor:pointer;display:block}
+#card{position:relative;overflow:hidden;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:20px;min-height:280px;font:inherit;cursor:pointer;display:block}
 #tag{color:var(--c,var(--acc));font-weight:600;font-size:.9rem;margin:0 0 10px;position:relative}
 #q,#a,#hint{position:relative}
 #ico{position:absolute;right:10px;top:10px;color:var(--c,var(--acc));opacity:.2;pointer-events:none}
@@ -155,31 +155,39 @@ bact:()=>`<rect class='c' x='30' y='30' width='60' height='22' rx='11' transform
 hypha:()=>`<path d='M15 90h160M60 90V35M60 35h50M125 90V25M125 25h45' fill='none' stroke='var(--c)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><text x='4' y='20'>ángulo recto (90°)</text>`};
 const CAP={hiv:'Retrovirus: dos ARN de cadena simple + transcriptasa inversa dentro de una cápside cónica; la envoltura con gp120/gp41 se une al CD4 del linfocito.',virus:'Partícula viral: genoma dentro de una cápside, con o sin envoltura; se confirma con serología (IgM), antígeno o PCR.',wall:'Mecanismo: bloquea la síntesis de la pared bacteriana (PBP en β-lactámicos; D-Ala-D-Ala en glucopéptidos). La pared queda incompleta y la bacteria se lisa.',r30:'Mecanismo: se une a la subunidad 30S del ribosoma e impide la síntesis de proteínas (aminoglucósidos: bactericidas; tetraciclinas y tigeciclina: bacteriostáticas).',r50:'Mecanismo: se une a la subunidad 50S del ribosoma e inhibe la síntesis de proteínas (bacteriostático).',mem:'Mecanismo: con calcio se inserta en la membrana, forma poros y despolariza; la bacteria muere rápido (solo Gram +).',live:'Virus vivo atenuado: replica poco, no causa enfermedad e induce inmunidad duradera. Contraindicada en embarazo e inmunosupresión grave.',inact:'Antígeno inactivado o recombinante: no replica (segura en inmunosuprimidos) y suele necesitar refuerzos.',toxoid:'Toxina inactivada (toxoide) o antígenos purificados: generan antitoxina sin riesgo de enfermedad.',conj:'Polisacárido unido a una proteína transportadora: respuesta T-dependiente con memoria, eficaz en menores de 2 años.',mening:'Las bacterias invaden el espacio subaracnoideo e inflaman las meninges; el LCR cambia según el germen.',bact:'Agente causal (bacilos): orienta el cultivo o la PCR y la elección del antibiótico.',hypha:'Mucorales: hifas anchas y ramificadas en ángulo recto en la biopsia; invaden vasos y producen necrosis.'};
 function pick(d){const c=d[0],q=d[1];if(c==='A')return /Amikacina|Tigeciclina|Doxiciclina/.test(q)?'r30':/Clindamicina|Claritromicina/.test(q)?'r50':/Daptomicina/.test(q)?'mem':'wall';if(c==='V')return /triple viral|varicela|rotavirus|dengue/i.test(q)?'live':/conjugada|Hib|antineumoc/i.test(q)?'conj':/acelular/i.test(q)?'toxoid':'inact';if(c==='M')return 'mening';if(c==='H')return 'hiv';if(/Mucor/.test(q))return 'hypha';if(/Sarampi|Niño de 8|vesiculosa|Hepatitis B|hemorr/i.test(q))return 'virus';return 'bact'}
-let pool=[],i=0,open=false,cat="*",known=new Set();
+let pool=[],i=0,open=false,answerPage=0,cat="*",known=new Set();
 const $=id=>document.getElementById(id);
-function build(){pool=D.map((_,k)=>k).filter(k=>(cat==="*"||D[k][0]===cat)&&(!$("pend").checked||!known.has(k)));i=0;open=false;render()}
+const ANSWER_PAGE_SIZE=150;
+function paginate(text){const pages=[];let current="";for(const word of text.split(/\s+/)){if(current&&current.length+word.length+1>ANSWER_PAGE_SIZE){pages.push(current);current=word}else current=current?`${current} ${word}`:word}if(current)pages.push(current);return pages}
+function makePages(d){const mechanism=pick(d);return [...paginate(d[2]).map(text=>({text})),{figure:`<svg viewBox='0 0 200 110' role='img' aria-label='Esquema'>${DR[mechanism]()}</svg>`},...paginate(CAP[mechanism]).map(caption=>({caption}))]}
+function build(){pool=D.map((_,k)=>k).filter(k=>(cat==="*"||D[k][0]===cat)&&(!$("pend").checked||!known.has(k)));i=0;open=false;answerPage=0;render()}
 function render(){
- $("card").scrollTop=0;
  $("cnt").textContent=pool.length?`${i+1} de ${pool.length} · sabidas: ${known.size}`:"0 tarjetas";
- if(!pool.length){$("tag").textContent="";$("q").textContent="No hay tarjetas pendientes en esta selección.";$("a").hidden=true;$("fig").hidden=true;$("hint").hidden=true;return}
- const d=D[pool[i]];$("tag").textContent=C[d[0]];$("card").style.setProperty("--c",K[d[0]]);$("ico").innerHTML=svg(d[0]);$("q").textContent=d[1];$("a").textContent=d[2];$("a").hidden=!open;$("hint").hidden=open;const m=pick(d);document.documentElement.style.setProperty('--acc',K[d[0]]);$("fig").innerHTML=`<svg viewBox='0 0 200 110' role='img' aria-label='Esquema'>${DR[m]()}</svg><figcaption>${CAP[m]}</figcaption>`;$("fig").hidden=!open;
+ if(!pool.length){$("tag").textContent="";$("q").textContent="No hay tarjetas pendientes en esta selección.";$("q").hidden=false;$("a").hidden=true;$("fig").hidden=true;$("hint").hidden=true;$("next").textContent="Siguiente";return}
+ const d=D[pool[i]],pages=makePages(d),page=pages[answerPage]||pages[0];
+ const pageLabel=page.figure?"Esquema":page.caption?"Detalle":"Respuesta";
+ $("tag").textContent=open?`${C[d[0]]} · ${pageLabel} ${answerPage+1}/${pages.length}`:C[d[0]];
+ $("card").style.setProperty("--c",K[d[0]]);$("ico").innerHTML=svg(d[0]);$("q").textContent=d[1];$("q").hidden=open;
+ $("a").textContent=page.text||page.caption||"";$("a").hidden=!open||(!page.text&&!page.caption);$("hint").hidden=open;
+ document.documentElement.style.setProperty('--acc',K[d[0]]);$("fig").innerHTML=page.figure||"";$("fig").hidden=!open||!page.figure;
+ $("next").textContent=open&&answerPage<pages.length-1?"Continuar":"Siguiente";
 }
-function go(n){if(!pool.length)return;i=(i+n+pool.length)%pool.length;open=false;render()}
-function mark(v){if(!pool.length)return;const k=pool[i];v?known.add(k):known.delete(k);if($("pend").checked&&v){pool.splice(i,1);if(i>=pool.length)i=0;open=false;render()}else go(1)}
+function advanceCard(n){if(!pool.length)return;i=(i+n+pool.length)%pool.length;open=false;answerPage=0;render()}
+function go(n){if(!pool.length)return;if(open){const nextPage=answerPage+n;if(nextPage>=0&&nextPage<makePages(D[pool[i]]).length){answerPage=nextPage;render();return}}advanceCard(n)}
+function mark(v){if(!pool.length)return;const k=pool[i];v?known.add(k):known.delete(k);if($("pend").checked&&v){pool.splice(i,1);if(i>=pool.length)i=0;open=false;answerPage=0;render()}else advanceCard(1)}
 const ch=$("chips");
 [["*","Todas"],...Object.entries(C)].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k==="*");b.onclick=()=>{cat=k;[...ch.children].forEach(x=>x.setAttribute("aria-pressed",x===b));build()};ch.appendChild(b)});
-$("card").onclick=()=>{if(pool.length){open=!open;render()}};
+$("card").onclick=()=>{if(pool.length){open=!open;answerPage=0;render()}};
 $("card").addEventListener("keydown",event=>{
- if(event.key!=="ArrowDown"&&event.key!=="ArrowUp")return;
- const card=$("card"),step=event.key==="ArrowDown"?120:-120;
- const next=Math.max(0,Math.min(card.scrollHeight-card.clientHeight,card.scrollTop+step));
- if(next!==card.scrollTop){event.preventDefault();card.scrollTop=next}
+ if(!open||(event.key!=="ArrowDown"&&event.key!=="ArrowUp"))return;
+ const nextPage=answerPage+(event.key==="ArrowDown"?1:-1);
+ if(nextPage>=0&&nextPage<makePages(D[pool[i]]).length){event.preventDefault();answerPage=nextPage;render()}
 });
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
 $("ok").onclick=()=>mark(true);$("rev").onclick=()=>mark(false);
 $("pend").onchange=build;
 $("strip").innerHTML=Object.keys(C).map(k=>`<span style="color:${K[k]}">${svg(k)}</span>`).join("");
-$("shuf").onclick=()=>{for(let j=pool.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[pool[j],pool[r]]=[pool[r],pool[j]]}i=0;open=false;render()};
+$("shuf").onclick=()=>{for(let j=pool.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[pool[j],pool[r]]=[pool[r],pool[j]]}i=0;open=false;answerPage=0;render()};
 const G=(x,y,s,r,t)=>`<g transform='translate(${x} ${y}) rotate(${r}) scale(${s})'>${t}</g>`;
 const BA=h=>{let t="<rect x='-40' y='-16' width='80' height='32' rx='16'/>";if(h){t+="<rect x='-26' y='-6' width='52' height='12' rx='6' stroke-dasharray='1 5' stroke-width='3'/>";for(let x=-32;x<=32;x+=8)t+=`<path d='M${x} -16v-7M${x} 16v7'/>`}return t};
 const CH=n=>{let t='';for(let k=0;k<n;k++)t+=`<circle cx='${k*12}' cy='${(Math.sin(k)*5).toFixed(1)}' r='5'/>`;return t};
