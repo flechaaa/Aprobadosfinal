@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GraduationCap, Clock, Users, Trophy, Play, Swords, Upload, Zap, History, Star, ClipboardCheck } from 'lucide-react';
+import { GraduationCap, Clock, Users, Trophy, Play, Swords, Upload, Zap, History, Star, ClipboardCheck, BookOpen } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { loadUserStats, type UserStats } from '@/utils/gameHistory';
@@ -20,13 +20,14 @@ interface StartScreenProps {
   taxonomyError: string;
   totalQuestions: number;
   onOpenAdmin: () => void;
+  onOpenFlashcards: () => void;
   questionsLoadError?: string;
 }
 
 const SIMULACROS_ACCESS_KEY = 'aprobados_simulacros_access';
 const SIMULACROS_PASSWORD = 'Profesorx2026';
 
-export function StartScreen({ onStart, onQuickGame, challengeData, universities, subjects, chairs, taxonomyError, totalQuestions, onOpenAdmin, questionsLoadError }: StartScreenProps) {
+export function StartScreen({ onStart, onQuickGame, challengeData, universities, subjects, chairs, taxonomyError, totalQuestions, onOpenAdmin, onOpenFlashcards, questionsLoadError }: StartScreenProps) {
   const [name, setName] = useState('');
   const [playOpen, setPlayOpen] = useState(false);
   const [collaborateOpen, setCollaborateOpen] = useState(false);
@@ -201,6 +202,15 @@ export function StartScreen({ onStart, onQuickGame, challengeData, universities,
             >
               <History className="h-4 w-4" />
               Mi historial
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenFlashcards()}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-[0.98]"
+            >
+              <BookOpen className="h-4 w-4" />
+              Flashcards
             </button>
           </div>
 

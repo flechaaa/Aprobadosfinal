@@ -11,8 +11,9 @@ import { selectRandomQuestions, loadChallenge, loadRandomQuestionsForGame } from
 import { loadQuestionsForPlaySelection, type PlaySelection } from '@/utils/playSelection';
 import type { AnswerRecord, Chair, ChallengeData, Question, Subject, University } from '@/types';
 import type { TaxonomySelection } from '@/components/TaxonomyPicker';
+import { FlashcardsScreen } from '@/components/FlashcardsScreen';
 
-type Screen = 'start' | 'game' | 'results' | 'admin';
+type Screen = 'start' | 'game' | 'results' | 'admin' | 'flashcards';
 
 function App() {
   const [screen, setScreen] = useState<Screen>('start');
@@ -203,9 +204,11 @@ function App() {
           taxonomyError={taxonomyError}
           totalQuestions={totalQuestions}
           onOpenAdmin={() => setScreen('admin')}
+          onOpenFlashcards={() => setScreen('flashcards')}
           questionsLoadError={questionsLoadError}
         />
       )}
+      {screen === 'flashcards' && <FlashcardsScreen onBack={handleBackToHome} />}
       {screen === 'game' && hasValidGameData && (
         <GameScreen
           questions={questions.length > 0 ? questions : undefined}
