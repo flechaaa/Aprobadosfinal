@@ -17,7 +17,7 @@ h1{font:600 1.3rem Georgia,"Times New Roman",serif;margin:4px 0 12px}
 .chips button[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0;color:var(--mute);font-size:.9rem;gap:8px;flex-wrap:wrap}
 .bar label{display:flex;gap:6px;align-items:center}
-#card{position:relative;overflow:hidden;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:20px;min-height:280px;font:inherit;cursor:pointer;display:block}
+#card{position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;width:100%;height:55vh;max-height:520px;min-height:200px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:20px;font:inherit;cursor:pointer;display:block}
 #tag{color:var(--c,var(--acc));font-weight:600;font-size:.9rem;margin:0 0 10px;position:relative}
 #q,#a,#hint{position:relative}
 #ico{position:absolute;right:10px;top:10px;color:var(--c,var(--acc));opacity:.2;pointer-events:none}
@@ -159,6 +159,7 @@ let pool=[],i=0,open=false,cat="*",known=new Set();
 const $=id=>document.getElementById(id);
 function build(){pool=D.map((_,k)=>k).filter(k=>(cat==="*"||D[k][0]===cat)&&(!$("pend").checked||!known.has(k)));i=0;open=false;render()}
 function render(){
+ $("card").scrollTop=0;
  $("cnt").textContent=pool.length?`${i+1} de ${pool.length} · sabidas: ${known.size}`:"0 tarjetas";
  if(!pool.length){$("tag").textContent="";$("q").textContent="No hay tarjetas pendientes en esta selección.";$("a").hidden=true;$("fig").hidden=true;$("hint").hidden=true;return}
  const d=D[pool[i]];$("tag").textContent=C[d[0]];$("card").style.setProperty("--c",K[d[0]]);$("ico").innerHTML=svg(d[0]);$("q").textContent=d[1];$("a").textContent=d[2];$("a").hidden=!open;$("hint").hidden=open;const m=pick(d);document.documentElement.style.setProperty('--acc',K[d[0]]);$("fig").innerHTML=`<svg viewBox='0 0 200 110' role='img' aria-label='Esquema'>${DR[m]()}</svg><figcaption>${CAP[m]}</figcaption>`;$("fig").hidden=!open;
@@ -168,6 +169,12 @@ function mark(v){if(!pool.length)return;const k=pool[i];v?known.add(k):known.del
 const ch=$("chips");
 [["*","Todas"],...Object.entries(C)].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k==="*");b.onclick=()=>{cat=k;[...ch.children].forEach(x=>x.setAttribute("aria-pressed",x===b));build()};ch.appendChild(b)});
 $("card").onclick=()=>{if(pool.length){open=!open;render()}};
+$("card").addEventListener("keydown",event=>{
+ if(event.key!=="ArrowDown"&&event.key!=="ArrowUp")return;
+ const card=$("card"),step=event.key==="ArrowDown"?120:-120;
+ const next=Math.max(0,Math.min(card.scrollHeight-card.clientHeight,card.scrollTop+step));
+ if(next!==card.scrollTop){event.preventDefault();card.scrollTop=next}
+});
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
 $("ok").onclick=()=>mark(true);$("rev").onclick=()=>mark(false);
 $("pend").onchange=build;
