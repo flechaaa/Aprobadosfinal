@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards de Infectología</title>
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#14201c;--mute:#5b6b65;--line:#d5ddd8;--acc:#0e7c6b;--accink:#fff;--bad:#b4452f;--ok:#2d7a3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a17;--card:#18262f;--ink:#e8f0ec;--mute:#9db0a8;--line:#2c3f3a;--acc:#4cc2ac;--accink:#06201a;--bad:#e58a74;--ok:#7fd08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a17;--card:#18262f;--ink:#e8f0ec;--mute:#9db0a8;--line:#2c3f3a;--acc:#4cc2ac;--accink:#06201a;--bad:#e58a74;--ok:#7fd08f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font:600 1.3rem Georgia,"Times New Roman",serif;margin:4px 0 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem}
+.chips button[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0;color:var(--mute);font-size:.9rem;gap:8px;flex-wrap:wrap}
+.bar label{display:flex;gap:6px;align-items:center}
+#card{position:relative;overflow:hidden;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:20px;min-height:280px;font:inherit;cursor:pointer;display:block}
+#tag{color:var(--c,var(--acc));font-weight:600;font-size:.9rem;margin:0 0 10px;position:relative}
+#q,#a,#hint{position:relative}
+#ico{position:absolute;right:10px;top:10px;color:var(--c,var(--acc));opacity:.2;pointer-events:none}
+#ico svg{width:96px;height:96px}
+#strip{display:flex;gap:14px;margin:0 0 12px}
+#strip svg{width:30px;height:30px}
+#fig{margin:14px 0 0;position:relative}
+#fig svg{width:100%;max-height:200px}
+#fig figcaption{font-size:.85rem;color:var(--mute);margin-top:6px}
+#fig .o,.gopt .o{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fig .c,.gopt .c{fill:var(--c);fill-opacity:.28;stroke:var(--c);stroke-width:2.5}
+#fig .r,.gopt .r{fill:none;stroke:var(--bad);stroke-width:3;stroke-linecap:round}
+#fig .k,.gopt .k{fill:none;stroke:var(--c);stroke-width:6;stroke-linecap:round}
+#fig text,.gopt text{font:11px system-ui,sans-serif;fill:var(--ink)}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#04100a;--card:rgba(6,26,15,.86);--ink:#e8f8dc;--mute:#a5cf92;--line:#2f6a35;--acc:#a6e22e;--accink:#0a1a08;--bad:#ff8f70;--ok:#a6e22e;color-scheme:dark}
+body{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--acc) 24%,#050a07) 0%,color-mix(in srgb,var(--acc) 7%,#040806) 48%,#020504 100%) fixed;color:var(--ink)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.65;pointer-events:none;filter:drop-shadow(0 0 4px var(--acc))}
+main{position:relative;z-index:1}
+#bg g{fill:color-mix(in srgb,var(--acc) 13%,transparent);stroke:var(--acc);stroke-width:2;stroke-linecap:round;transition:stroke .6s,fill .6s}
+h1{margin:8px -16px 6px;padding:14px 16px;background:rgba(0,0,0,.6);color:var(--acc);font:800 clamp(1.7rem,8vw,2.5rem)/1 Impact,"Arial Narrow",system-ui,sans-serif;letter-spacing:.05em;text-align:center;text-transform:uppercase;text-shadow:0 0 14px rgba(166,226,46,.45)}
+.sub{text-align:center;color:var(--mute);margin:0 0 12px}
+#strip{justify-content:center}
+#card{box-shadow:0 0 28px rgba(166,226,46,.16),inset 0 0 0 1px rgba(166,226,46,.12)}
+.chips button{border-color:var(--line);background:rgba(6,26,15,.6)}
+.row button{background:rgba(6,26,15,.8);border-color:var(--line)}
+#fig svg{filter:drop-shadow(0 0 3px var(--c))}
+:root[data-theme="light"]{--bg:#f1f7ec;--card:rgba(255,255,255,.9);--ink:#142015;--mute:#4d6a4a;--line:#b7d3a8;--accink:#fff;--bad:#b4452f;--ok:#2d7a3e;color-scheme:light}
+[data-theme="light"] body{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--acc) 20%,#fff) 0%,color-mix(in srgb,var(--acc) 7%,#f6faf2) 55%,#eef4ea 100%) fixed}
+[data-theme="light"] #bg{opacity:.4;filter:none}
+[data-theme="light"] h1{background:rgba(255,255,255,.65);text-shadow:none}
+[data-theme="light"] #card{box-shadow:0 2px 14px rgba(20,60,20,.12)}
+[data-theme="light"] .chips button{background:rgba(255,255,255,.7)}
+[data-theme="light"] .row button{background:rgba(255,255,255,.9)}
+[data-theme="light"] #fig svg{filter:none}
+#mode,#gm{border:1px solid var(--acc);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit}
+#mode[aria-pressed="true"]{background:var(--acc);color:var(--accink);font-weight:700}
+#exam{margin-top:12px}
+#ans{width:100%;min-height:96px;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+#chk{margin-top:8px;width:100%;padding:12px;border-radius:8px;border:0;background:var(--acc);color:var(--accink);font:inherit;font-weight:700}
+#chk:disabled{opacity:.45}
+#res{margin-top:10px}
+#res p{margin:8px 0}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;color:#fff}
+.k-ok{color:var(--ok);font-weight:600}
+.k-no{color:var(--bad);font-weight:600}
+.ghud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0}
+.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;width:100%;background:var(--acc)}
+.gq{font:600 1.15rem/1.4 Georgia,serif;margin:16px 0 12px;text-align:center;white-space:pre-line}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gopt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:inherit;cursor:pointer;--c:var(--acc)}
+.gopt svg{width:100%;height:auto}
+.gopt b{display:block;margin-top:4px}
+.gopt.ok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.gopt.no{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad)}
+.gopt[data-g="prac"],.gopt[data-g="rol"],.gopt[data-g="hts"]{grid-column:1/-1}
+#hts h3{margin:14px 0 4px}
+#hts .log{color:var(--mute);font-size:.9rem;margin:6px 0}
+#hts .sub{text-align:center;color:var(--mute);margin:4px 0}
+.hcard{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;display:flex;gap:10px;align-items:center;margin:6px 0}
+.hcard svg{width:32px;height:32px}
+.hcard .hc{flex:none}
+.hcard button{margin-left:auto}
+.hb{padding:8px 10px;border-radius:8px;border:1px solid var(--acc);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.hb:disabled{opacity:.4;cursor:default}
+.dice{font-size:3rem;text-align:center;letter-spacing:.15em;line-height:1.2}
+#dov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px;cursor:pointer;color:#fff}
+#dov[hidden]{display:none}
+.dtitle{font:700 1rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.dice3{position:relative;display:flex;gap:30px;perspective:700px;min-height:110px;align-items:center;justify-content:center}
+.dwrap{width:84px;height:84px;transform-style:preserve-3d;animation:droll 1.2s cubic-bezier(.2,.7,.3,1) both}
+.dwrap:nth-child(2){animation-duration:1.3s;animation-delay:.08s}
+@keyframes droll{0%{transform:translateY(-150px) rotateX(900deg) rotateY(700deg) rotateZ(120deg)}55%{transform:translateY(0) rotateX(360deg) rotateY(300deg)}70%{transform:translateY(-34px) rotateX(180deg) rotateY(140deg)}85%{transform:translateY(0) rotateX(40deg) rotateY(20deg)}92%{transform:translateY(-8px) rotateX(10deg)}100%{transform:none}}
+.dcube{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:#fffdf6;border-radius:14px;border:2px solid #d8d2c0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;box-shadow:inset 0 0 12px rgba(0,0,0,.14);backface-visibility:hidden}
+.face i{display:block}
+.face i.p{background:#1a1a1a;border-radius:50%;margin:auto;width:78%;height:78%}
+.f1{transform:translateZ(42px)}.f6{transform:rotateY(180deg) translateZ(42px)}.f2{transform:rotateY(90deg) translateZ(42px)}.f5{transform:rotateY(-90deg) translateZ(42px)}.f3{transform:rotateX(90deg) translateZ(42px)}.f4{transform:rotateX(-90deg) translateZ(42px)}
+.s2{transform:rotateY(-90deg)}.s5{transform:rotateY(90deg)}.s3{transform:rotateX(-90deg)}.s4{transform:rotateX(90deg)}.s6{transform:rotateY(180deg)}
+.dform{font:700 1.25rem system-ui,sans-serif;text-align:center;min-height:3.2em;opacity:0;transition:opacity .3s;max-width:92vw;line-height:1.5}
+.dform.on{opacity:1}
+.dform small{display:block;font:500 .65rem system-ui,sans-serif;opacity:.75}
+.dform span{display:inline-block;vertical-align:top;margin:0 4px}
+.dres{font:900 2rem system-ui,sans-serif;letter-spacing:.05em;text-align:center;min-height:1.3em;text-shadow:0 0 18px currentColor}
+.dwin .dwrap{filter:drop-shadow(0 0 18px #2ee59d) drop-shadow(0 0 36px #2ee59d);animation:droll 1.2s cubic-bezier(.2,.7,.3,1) both,dpulse .9s ease-in-out 1.25s 2}
+.dwin .dres{color:#4ff0b0}
+.dfail .dwrap{filter:drop-shadow(0 0 18px #dc143c) drop-shadow(0 0 36px #dc143c)}
+.dfail .dice3{animation:dshake .55s ease-in-out}
+.dfail .dres{color:#ff4d6d}
+.dmid .dres{color:#ffd166}
+@keyframes dpulse{50%{transform:scale(1.12)}}
+@keyframes dshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-16px)}30%{transform:translateX(14px)}45%{transform:translateX(-11px)}60%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.pt{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:var(--pc);animation:pburst 1.1s ease-out forwards;pointer-events:none}
+@keyframes pburst{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dwrap,.dice3,.pt{animation-duration:.01s!important}}
+#gf{margin:12px 0;min-height:48px}
+#gx{width:100%;padding:12px;border-radius:8px;border:0;background:var(--acc);color:var(--accink);font:inherit;font-weight:700}
+.row #ok,.row #rev{font-weight:600}
+#q{font:600 1.3rem/1.35 Georgia,"Times New Roman",serif;margin:0}
+#a{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);white-space:pre-line}
+#hint{color:var(--mute);font-size:.85rem;margin-top:16px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;padding:12px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+#rev{color:var(--bad);border-color:var(--bad)}#ok{color:var(--ok);border-color:var(--ok)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head><body><svg id="bg" aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"></svg><main>
+<h1>Infectología</h1><p class="sub">Flashcards del bolillero</p>
+<div id="strip" aria-hidden="true"></div>
+<div class="chips" id="chips"></div>
+<div class="bar"><span id="cnt"></span><label><input type="checkbox" id="pend"> Solo pendientes</label><button id="shuf" style="border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit">Mezclar</button><button id="gm">Juego</button><button id="mode" aria-pressed="false">Modo examen</button><button id="tg" aria-label="Cambiar tema" style="border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit"></button></div>
+<button id="card" aria-live="polite"><span id="ico" aria-hidden="true"></span><p id="tag"></p><p id="q"></p><p id="a" hidden></p><figure id="fig" hidden></figure><p id="hint">Tocá para ver la respuesta</p></button>
+<section id="game" hidden><div class="ghud"><span id="gl"></span><span id="gs"></span><span id="gk"></span></div><div class="gbar"><i id="gb"></i></div><p class="gq" id="gq"></p><div id="go" class="ggrid"></div><div id="gf" aria-live="polite"></div><button id="gx" hidden>Siguiente</button></section>
+<section id="hts" hidden></section>
+<div id="dov" hidden></div>
+<div id="exam" hidden><textarea id="ans" rows="4" placeholder="Escribí tu respuesta y tocá Corregir (Ctrl+Enter)"></textarea><button id="chk">Corregir</button><div id="res" aria-live="polite"></div></div>
+<div class="row"><button id="prev">Anterior</button><button id="rev">Repasar</button><button id="ok">La sé</button><button id="next">Siguiente</button></div>
+</main>
+<script>
+const C={V:"Vacunas",A:"Antibióticos",M:"Meningitis",H:"HIV",O:"Otros"};
+const KD={V:"#8be04e",A:"#4fd6c5",M:"#b58cff",H:"#ff7a6b",O:"#f2d04b"};
+const KL={V:"#3f8f12",A:"#0e8f82",M:"#7340c4",H:"#c4422f",O:"#9a7000"};
+let K=KD;
+const I={V:'<path d="M31 5l12 12M36 10l-6 6M27 14l7 7-17 17-7-7zM10 31l-5 12 12-5M20 24l4 4M15 29l4 4"/>',A:'<rect x="5" y="16" width="38" height="16" rx="8"/><path d="M24 16v16M12 22h4"/>',M:'<path d="M24 10c-6-4-14 0-13 7-4 3-3 10 2 11 0 6 7 9 11 5 4 4 11 1 11-5 5-1 6-8 2-11 1-7-7-11-13-7zM24 10v23"/>',H:'<circle cx="24" cy="24" r="9"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5"/>',O:'<rect x="7" y="16" width="28" height="14" rx="7" transform="rotate(-20 21 23)"/><path d="M33 31c4 3 6-3 10 0M20 21h.01M27 24h.01"/>'};
+const svg=k=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const D=[
+["V","Vacuna triple acelular (dTpa): composición e indicaciones","Toxoides diftérico y tetánico + antígenos purificados de pertussis (toxina detoxificada, FHA, pertactina).\nEmbarazadas (cada embarazo, desde sem 20), 11 años, personal de salud, convivientes de RN."],
+["V","Vacuna triple viral","Sarampión, rubéola y paperas: virus vivos atenuados. 12 meses y 5–6 años.\nContraindicada en embarazo e inmunosupresión grave."],
+["V","Vacuna contra rotavirus","Oral, virus vivo atenuado. 2 y 4 meses (1.ª dosis hasta 14 sem + 6 d).\nContraindicada: invaginación previa, inmunodeficiencia combinada grave."],
+["V","Vacuna Hib: composición y esquema","Polisacárido capsular PRP conjugado a toxoide tetánico. En quíntuple: 2, 4, 6 meses + refuerzo 15–18 meses."],
+["V","Vacunas antineumocócicas","Conjugada (13v o más): 2, 4 y 12 meses; polisacáridos + CRM197.\n23v: ≥65 años y riesgo ≥2 años. Esquema secuencial: conjugada y luego 23v."],
+["V","V o F: no se puede dar vacuna de hepatitis A a inmunosuprimidos","FALSO. Es inactivada, se puede dar (respuesta algo menor). Se contraindican las vacunas vivas."],
+["V","¿Qué es una vacuna conjugada? Ejemplos","Polisacárido capsular unido a proteína transportadora: respuesta T-dependiente con memoria, eficaz <2 años.\nHib, neumococo 13v, meningococo ACWY."],
+["V","Vacuna contra el dengue (TAK-003)","Tetravalente, virus vivo atenuado. 2 dosis con 3 meses de intervalo. Uso focalizado en zonas de alta transmisión.\nContraindicada en embarazo, lactancia e inmunosupresión."],
+["V","Vacunas contra VSR","Embarazadas: RSVpreF (proteína F de prefusión) a las 32–36 sem.\n≥60 años: Arexvy o ARNm. Nirsevimab y palivizumab son anticuerpos, no vacunas."],
+["V","Vacunas a los 15–18 meses","Quíntuple (refuerzo DTP + Hib + HB), varicela (vivo atenuado), meningococo ACWY, refuerzo de polio."],
+["V","Bebé de 6 meses: ¿qué vacunas?","Quíntuple (3.ª dosis), IPV (3.ª) y antigripal (2 dosis separadas por 4 sem si es la primera vez)."],
+["V","Vacuna de varicela y varicela congénita","Vivo atenuado (cepa Oka): 15 meses y 5–6 años.\nCongénita (infección sem 8–20): cicatrices en dermatomas, hipoplasia de miembros, microcefalia, coriorretinitis."],
+["V","Vacuna de hepatitis B","HBsAg recombinante. RN en las primeras 12 h + quíntuple. Adultos 0-1-6 meses. Protección: anti-HBs ≥10 UI/mL."],
+["A","Penicilina: mecanismo e indicaciones","Se une a PBP e inhibe la pared (peptidoglucano): bactericida.\nSífilis, S. pyogenes, fiebre reumática, neumococo sensible, meningococo, Clostridium, Leptospira."],
+["A","Cefadroxilo: mecanismo e indicación","Cefalosporina de 1.ª generación oral (PBP). Piel y partes blandas, faringitis estreptocócica, ITU baja."],
+["A","Cefotaxima y ceftriaxona","Cefalosporinas de 3.ª generación (PBP).\nMeningitis, neumonía grave, sepsis. No cubren Pseudomonas, enterococo ni Listeria. Ceftriaxona: 1 dosis/día, además gonorrea, tifoidea, profilaxis de meningococo."],
+["A","Ertapenem","Carbapenem (PBP), 1 g/día. Intraabdominal, ginecológico, pie diabético, BLEE.\nNo cubre Pseudomonas, Acinetobacter ni enterococo."],
+["A","Aztreonam: ¿sirve para Staph/Strepto?","NO. Monobactam solo para Gram negativos aerobios. Útil en alérgicos a penicilina."],
+["A","Daptomicina","Lipopéptido: se inserta en la membrana (con calcio) y despolariza. Solo Gram +: SAMR, ERV, bacteriemia, endocarditis derecha.\nNo sirve para neumonía (lo inactiva el surfactante). Vigilar CPK."],
+["A","Glucopéptidos","Vancomicina, teicoplanina. Se unen a D-Ala-D-Ala e inhiben la pared. SAMR, enterococo, neumococo resistente.\nVancomicina oral: C. difficile. Efectos: hombre rojo, nefro y ototoxicidad."],
+["A","Clindamicina: ¿por qué en partes blandas?","Une 50S (bacteriostática). Inhibe la producción de toxinas (Strep A, S. aureus, C. perfringens).\nTambién anaerobios. Riesgo de C. difficile."],
+["A","Claritromicina","Macrólido, une 50S. Neumonía atípica, H. pylori, MAC, coqueluche. Interacciones CYP3A4, QT."],
+["A","Amikacina","Aminoglucósido, 30S, bactericida. Necesita O2: no actúa en anaerobios. Gram negativos, Pseudomonas, Acinetobacter, micobacterias.\nNefro y ototoxicidad."],
+["A","Tigeciclina","Glicilciclina, une 30S. Cubre SAMR, ERV, BLEE, Acinetobacter, anaerobios; no Pseudomonas ni Proteus.\nPiel y abdomen complicados. No en bacteriemia ni ITU."],
+["A","Doxiciclina","Tetraciclina, 30S. Rickettsias, Chlamydia, brucelosis, leptospirosis (tto y profilaxis), Lyme, psitacosis, cólera.\nContraindicada en embarazo y <8 años."],
+["A","ATB para Acinetobacter","Carbapenémicos. Si es resistente: sulbactam en altas dosis, colistina, tigeciclina, aminoglucósidos, cefiderocol."],
+["A","Signo de la ampicilina","Exantema maculopapular al dar ampicilina o amoxicilina en mononucleosis infecciosa (EBV). No es alergia verdadera."],
+["A","V o F: C. difficile se trata con clindamicina","FALSO. La clindamicina es factor de riesgo. Tratamiento: vancomicina oral o fidaxomicina."],
+["A","V o F: tifoidea + disentería bacilar, ¿vancomicina?","FALSO. Salmonella y Shigella son bacilos Gram negativos. Usar quinolona, ceftriaxona o azitromicina."],
+["M","Meningitis criptocócica en SIDA: diagnóstico y tratamiento","CD4 <100. CrAg en LCR/suero, tinta china, presión de apertura alta.\nAnfotericina B liposomal + flucitosina 2 sem → fluconazol 8 sem → mantenimiento. Punciones evacuadoras. TARV a las 4–6 sem."],
+["M","V o F: LCR con diplococo Gram +, se sospecha meningococo y se da penicilina","FALSO. Diplococo Gram + = neumococo. Ceftriaxona + vancomicina ± dexametasona."],
+["M","V o F: LCR con cocobacilo Gram negativo, meningococo, penicilina","FALSO. Cocobacilo Gram − = H. influenzae. Ceftriaxona."],
+["M","V o F: profilaxis con rifampicina para meningitis por neumococo","FALSO. No se hace profilaxis de contactos (sí para meningococo y Hib)."],
+["M","Meningococo: tratamiento y profilaxis de contactos","Ceftriaxona 5–7 d, aislamiento respiratorio 24 h, notificación.\nContactos estrechos <24 h: rifampicina 600 mg c/12 h × 2 d, ciprofloxacina 500 mg única o ceftriaxona 250 mg IM única (embarazo). Vacunar según serogrupo."],
+["M","Profilaxis de contactos de meningitis por Hib","Rifampicina 20 mg/kg/d (máx. 600 mg) × 4 días a los convivientes si hay un <4 años no vacunado o inmunodeprimido en casa."],
+["M","Contactos de un inmunocomprometido con Listeria","No necesitan profilaxis (fuente alimentaria). Vigilar fiebre y cefalea, investigar el alimento.\nCaso: ampicilina ± gentamicina (cefalosporinas no cubren)."],
+["M","LCR en meningitis por Leptospira","Meningitis aséptica: pleocitosis linfocitaria (<500), proteínas levemente altas, glucosa normal."],
+["H","Síndrome retroviral agudo","2–4 sem post exposición: fiebre, faringitis, exantema, adenopatías, úlceras. Carga viral alta, Ac negativos.\nDx: carga viral o test de 4.ª generación."],
+["H","Síndrome de reconstitución inmune (IRIS)","Empeoramiento paradójico de una oportunista tras iniciar TARV (4–8 sem). Continuar TARV, tratar la oportunista, corticoides si es grave."],
+["H","Candida en HIV","Orofaríngea (muguet), esofágica (odinofagia; define SIDA), vulvovaginal.\nTopico o fluconazol 7–14 d; esofágica fluconazol 14–21 d."],
+["H","Histoplasmosis en HIV","CD4 <150, diseminada: fiebre, hepatoesplenomegalia, pancitopenia. Ag urinario.\nAnfotericina liposomal → itraconazol 12 meses."],
+["H","Strongyloides en HIV","Hiperinfección (corticoides, HTLV-1): íleo, sepsis por Gram −, meningitis. Parasitológico seriado, Baermann.\nIvermectina 200 µg/kg/d."],
+["H","CMV en HIV","CD4 <50. Retinitis (fondo de ojo), colitis, esofagitis. Ganciclovir IV 14–21 d → valganciclovir; foscarnet alternativa."],
+["H","LMP (virus JC)","Déficit focal subagudo sin fiebre. RM: lesiones de sustancia blanca sin efecto de masa; PCR JC en LCR. Sin tto específico: TARV."],
+["H","Angiomatosis bacilar","Bartonella en HIV (CD4 <100). Lesiones vasculares violáceas. Dx histológico (Warthin-Starry). Eritromicina o doxiciclina ≥3 meses."],
+["O","Diarrea por C. difficile: diagnóstico y tratamiento","Toxina A/B en heces (o GDH + toxina, PCR). Suspender el ATB causal.\nVancomicina oral 125 mg c/6 h × 10 d o fidaxomicina. Fulminante: vanco VO + metronidazol IV ± cirugía."],
+["O","Fiebre tifoidea (síndrome tífico)","S. Typhi. Fiebre escalonada, bradicardia relativa, roséola, esplenomegalia. Hemocultivo (1.ª sem).\nQuinolona, azitromicina o ceftriaxona."],
+["O","Botulismo alimentario","Toxina preformada. Parálisis fláccida descendente con pares craneales, sin fiebre, sensorio conservado.\nAntitoxina equina precoz + soporte ventilatorio."],
+["O","Botulismo del lactante","Esporas (miel, tierra), <1 año. Constipación, llanto débil, hipotonía. Toxina en heces.\nInmunoglobulina antibotulínica + soporte; evitar aminoglucósidos."],
+["O","Sarampión: clínica, diagnóstico, tratamiento y prevención","Koplik, exantema céfalo-caudal. IgM o PCR; notificación inmediata.\nVitamina A. Triple viral; postexposición: vacuna 72 h o inmunoglobulina hasta 6 d."],
+["O","Niño de 8 años con exantema papulovesicular, fiebre y cefalea","Varicela (lesiones en distintos estadios). Sintomático, sin aspirina. Aciclovir si >12 años, inmunosuprimido o grave.\nDD: Coxsackie, impétigo, escabiosis, mpox."],
+["O","Síndrome de eritema nudoso","Paniculitis septal: nódulos dolorosos en piernas. Causas: estreptococo, TBC, histoplasmosis, sarcoidosis, EII, fármacos.\nBuscar causa (Rx, PPD, ASLO); AINE y tratar la causa."],
+["O","Angina pseudomembranosa: difteria","Membrana gris adherente que sangra, cuello de toro. Cultivo y PCR de toxina.\nAntitoxina precoz + penicilina o eritromicina 14 d."],
+["O","Angina vesiculosa y síndrome faringoconjuntival","Vesiculosa: herpangina por Coxsackie A, sintomático.\nFaringoconjuntival: adenovirus, conjuntivitis folicular y adenopatía preauricular."],
+["O","Fiebre hemorrágica argentina: indicaciones al trabajador rural","Virus Junín, roedor Calomys. Vacuna Candid#1 en zona endémica, evitar roedores.\nSi hay fiebre y petequias, consultar ya: plasma inmune en los primeros 8 días."],
+["O","Leptospirosis: diagnóstico, tratamiento y profilaxis","MAT (2 muestras), IgM, PCR. CPK alta. Leve: doxiciclina; grave: penicilina G o ceftriaxona.\nProfilaxis: doxiciclina 200 mg/sem tras inundación."],
+["O","Mucormicosis","Factores: cetoacidosis diabética, neutropenia, corticoides, deferoxamina. Escara negra rinocerebral.\nBiopsia: hifas anchas en ángulo recto. Desbridamiento + anfotericina liposomal."],
+["O","Mionecrosis clostridial","C. perfringens. Dolor desproporcionado, ampollas, crepitación. Gram: bacilos Gram + grandes.\nCirugía urgente + penicilina G + clindamicina."],
+["O","Gangrena de Fournier","Fascitis necrotizante perineal polimicrobiana (foco urológico o anorrectal, diabetes).\nDesbridamiento urgente + ATB amplio + clindamicina."],
+["O","TBC primaria","Complejo de Ghon (foco + linfangitis + adenopatía hiliar). Suele ser asintomática; puede dar eritema nudoso.\nHRZE 2 meses + HR 4 meses."],
+["O","Profilaxis de TBC por contacto","Isoniazida 5 mg/kg/d por 6 meses + piridoxina (o rifampicina 4 meses, 3HP).\nNiños <5 años y HIV, aun con PPD negativo."],
+["O","VDRL reactiva con título alto","No treponémica: confirmar con FTA-abs, TPHA o ELISA (falso positivo: LES, embarazo, TBC).\nPenicilina benzatínica 2,4 MU IM; control de títulos a 6 y 12 meses."],
+["O","Uretritis no gonocócica y síndrome de Reiter","Chlamydia, Ureaplasma, M. genitalium. NAAT en primer chorro; doxiciclina 7 d o azitromicina.\nReiter: artritis + uretritis + conjuntivitis, HLA-B27."],
+["O","Hepatitis B curada: marcadores","Anti-HBc total (IgG) + y anti-HBs +, HBsAg −.\nCrónica: HBsAg + por más de 6 meses y anti-HBc IgG +."],
+["O","Bacteriuria asintomática en embarazada","≥100.000 UFC/mL del mismo germen en 2 urocultivos. Siempre se trata.\nCefalexina, fosfomicina, nitrofurantoína (evitar en 1.er y 3.er trimestre). Control de cura."],
+["O","Neumonía: ¿ambulatorio, sala o UTI?","CURB-65: confusión, urea >43, FR ≥30, PA <90/60, edad ≥65. 0–1 ambulatorio, 2 sala, ≥3 UTI. También PSI/PORT."],
+["O","Psitacosis y paludismo","Psitacosis: Chlamydia psittaci (loros), neumonía atípica; doxiciclina.\nPaludismo: Plasmodium por Anopheles; gota gruesa; falciparum grave: artesunato IV; vivax: cloroquina + primaquina."]
+];
+const Y=(x,y)=>`<path class='o' transform='translate(${x} ${y})' d='M0 0v14M0 14l-8 10M0 14l8 10'/>`;
+const SP=(cx,cy,r,n)=>{let l='',k='';const f=v=>v.toFixed(0);for(let a=0;a<n;a++){const t=a*6.2832/n,c=Math.cos(t),s=Math.sin(t);l+=`M${f(cx+c*r)} ${f(cy+s*r)}L${f(cx+c*(r+9))} ${f(cy+s*(r+9))}`;k+=`M${f(cx+c*(r+12))} ${f(cy+s*(r+12))}h.01`}return `<path class='o' d='${l}'/><path class='k' d='${k}'/>`};
+const X=(x,y)=>`<path class='r' d='M${x-12} ${y-12}l24 24M${x+12} ${y-12}l-24 24'/>`;
+const AB=`<path class='o' d='M80 55h26m-7-6l7 6-7 6'/>${Y(130,28)}${Y(156,44)}${Y(130,62)}`;
+const RB=s=>`<ellipse class='${s==50?'c':'o'}' cx='100' cy='40' rx='46' ry='25'/><ellipse class='${s==30?'c':'o'}' cx='100' cy='74' rx='34' ry='15'/><text x='90' y='${s==50?44:78}'>${s}S</text><path class='o' d='M20 92c50 8 110 8 160 0'/><rect class='c' x='152' y='${s==30?66:22}' width='32' height='13' rx='6.5' transform='rotate(-20 168 ${s==30?72:28})'/><path class='r' d='M112 57l10 10M122 57l-10 10'/><text x='24' y='86'>ARNm</text>`;
+let MB='',MT='';for(let x=20;x<=180;x+=20){if(x==100)continue;MB+=`M${x} 34h.01M${x} 78h.01`;MT+=`M${x} 34v16M${x} 78v-16`}
+const DR={
+hiv:()=>`<circle class='c' cx='100' cy='55' r='36'/>${SP(100,55,36,12)}<path class='o' d='M88 38h24l-7 34h-10z'/><path class='o' d='M96 44c6 4-6 8 0 12s-6 8 0 12M104 44c-6 4 6 8 0 12s6 8 0 12'/><text x='2' y='20'>Envoltura</text><text x='2' y='102'>2 ARN + RT</text><text x='150' y='14'>gp120</text>`,
+virus:()=>`<circle class='c' cx='100' cy='55' r='30'/>${SP(100,55,30,14)}<path class='o' d='M100 40l13 7.5v15L100 70l-13-7.5v-15z'/><text x='2' y='20'>Envoltura</text><text x='2' y='102'>Genoma + cápside</text>`,
+wall:()=>`<rect class='c' x='30' y='36' width='110' height='42' rx='21'/><rect class='o' x='20' y='28' width='130' height='58' rx='29' stroke-dasharray='6 5'/><path class='r' d='M85 90v11M64 88l-5 10M106 88l5 10'/><rect class='c' x='156' y='12' width='34' height='14' rx='7' transform='rotate(35 173 19)'/><path class='r' d='M162 32l-14 11'/><text x='60' y='62'>PBP</text><text x='4' y='20'>Pared</text>`,
+r30:()=>RB(30),r50:()=>RB(50),
+mem:()=>`<path class='o' d='${MT}'/><path class='k' d='${MB}'/><rect class='c' x='92' y='30' width='16' height='52' rx='8'/><path class='r' d='M100 22v-14M96 12l4-4 4 4'/><text x='108' y='14'>K⁺ sale</text><text x='114' y='60'>Ca²⁺</text><text x='4' y='20'>Membrana</text>`,
+live:()=>`<circle class='c' cx='45' cy='55' r='20' stroke-dasharray='4 4'/>${SP(45,55,20,8)}${AB}<text x='14' y='100'>atenuado</text>`,
+inact:()=>`<circle class='c' cx='45' cy='55' r='20'/>${SP(45,55,20,8)}${X(45,55)}${AB}<text x='10' y='100'>inactivado</text>`,
+toxoid:()=>`<path class='c' d='M45 33c10-2 20 8 18 18 6 10-4 22-16 20-12 4-24-6-20-18-4-10 6-22 18-20z'/>${X(45,52)}${AB}<text x='10' y='100'>toxoide</text>`,
+conj:()=>`<circle class='c' cx='55' cy='55' r='18'/><path class='o' d='M37 55c-8-14-16 14-30 0'/><path class='k' d='M7 55h.01M17 49h.01M27 58h.01'/>${AB}<text x='2' y='30'>polisacárido</text><text x='30' y='100'>proteína</text>`,
+mening:()=>`<path class='o' d='M26 90c0-56 32-80 74-80s74 24 74 80'/><path class='o' stroke-dasharray='5 4' d='M38 90c0-46 26-64 62-64s62 18 62 64'/><path class='c' d='M50 90c0-34 20-48 50-48s50 14 50 48z'/><path class='r' d='M66 50h.01M74 48h.01M96 36h.01M104 36h.01M131 48h.01M139 50h.01' style='stroke-width:6'/><text x='64' y='78'>encéfalo</text><text x='4' y='20'>meninges</text>`,
+bact:()=>`<rect class='c' x='30' y='30' width='60' height='22' rx='11' transform='rotate(-15 60 41)'/><rect class='c' x='80' y='58' width='60' height='22' rx='11' transform='rotate(12 110 69)'/><path class='o' d='M30 52c-8 6-14 0-22 6M140 70c8 0 12 8 22 4'/>`,
+hypha:()=>`<path d='M15 90h160M60 90V35M60 35h50M125 90V25M125 25h45' fill='none' stroke='var(--c)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><text x='4' y='20'>ángulo recto (90°)</text>`};
+const CAP={hiv:'Retrovirus: dos ARN de cadena simple + transcriptasa inversa dentro de una cápside cónica; la envoltura con gp120/gp41 se une al CD4 del linfocito.',virus:'Partícula viral: genoma dentro de una cápside, con o sin envoltura; se confirma con serología (IgM), antígeno o PCR.',wall:'Mecanismo: bloquea la síntesis de la pared bacteriana (PBP en β-lactámicos; D-Ala-D-Ala en glucopéptidos). La pared queda incompleta y la bacteria se lisa.',r30:'Mecanismo: se une a la subunidad 30S del ribosoma e impide la síntesis de proteínas (aminoglucósidos: bactericidas; tetraciclinas y tigeciclina: bacteriostáticas).',r50:'Mecanismo: se une a la subunidad 50S del ribosoma e inhibe la síntesis de proteínas (bacteriostático).',mem:'Mecanismo: con calcio se inserta en la membrana, forma poros y despolariza; la bacteria muere rápido (solo Gram +).',live:'Virus vivo atenuado: replica poco, no causa enfermedad e induce inmunidad duradera. Contraindicada en embarazo e inmunosupresión grave.',inact:'Antígeno inactivado o recombinante: no replica (segura en inmunosuprimidos) y suele necesitar refuerzos.',toxoid:'Toxina inactivada (toxoide) o antígenos purificados: generan antitoxina sin riesgo de enfermedad.',conj:'Polisacárido unido a una proteína transportadora: respuesta T-dependiente con memoria, eficaz en menores de 2 años.',mening:'Las bacterias invaden el espacio subaracnoideo e inflaman las meninges; el LCR cambia según el germen.',bact:'Agente causal (bacilos): orienta el cultivo o la PCR y la elección del antibiótico.',hypha:'Mucorales: hifas anchas y ramificadas en ángulo recto en la biopsia; invaden vasos y producen necrosis.'};
+function pick(d){const c=d[0],q=d[1];if(c==='A')return /Amikacina|Tigeciclina|Doxiciclina/.test(q)?'r30':/Clindamicina|Claritromicina/.test(q)?'r50':/Daptomicina/.test(q)?'mem':'wall';if(c==='V')return /triple viral|varicela|rotavirus|dengue/i.test(q)?'live':/conjugada|Hib|antineumoc/i.test(q)?'conj':/acelular/i.test(q)?'toxoid':'inact';if(c==='M')return 'mening';if(c==='H')return 'hiv';if(/Mucor/.test(q))return 'hypha';if(/Sarampi|Niño de 8|vesiculosa|Hepatitis B|hemorr/i.test(q))return 'virus';return 'bact'}
+let pool=[],i=0,open=false,cat="*",known=new Set();
+const $=id=>document.getElementById(id);
+function build(){shownK=-1;pool=D.map((_,k)=>k).filter(k=>(cat==="*"||D[k][0]===cat)&&(!$("pend").checked||!known.has(k)));i=0;open=false;render()}
+function render(){
+ $("cnt").textContent=pool.length?`${i+1} de ${pool.length} · sabidas: ${known.size}`:"0 tarjetas";
+ if(!pool.length){$("tag").textContent="";$("q").textContent="No hay tarjetas pendientes en esta selección.";$("a").hidden=true;$("fig").hidden=true;$("hint").hidden=true;return}
+ const d=D[pool[i]];const kk=pool[i];if(kk!==shownK){shownK=kk;$('ans').value='';$('res').innerHTML='';graded=false;$('chk').disabled=false}$("tag").textContent=C[d[0]];$("card").style.setProperty("--c",K[d[0]]);$("ico").innerHTML=svg(d[0]);$("q").textContent=d[1];$("a").textContent=d[2];$("a").hidden=!open;$("hint").hidden=open;const m=pick(d);document.documentElement.style.setProperty('--acc',K[d[0]]);$("fig").innerHTML=`<svg viewBox='0 0 200 110' role='img' aria-label='Esquema'>${DR[m]()}</svg><figcaption>${CAP[m]}</figcaption>`;$("fig").hidden=!open;$('exam').hidden=!EX;$('mode').setAttribute('aria-pressed',EX);if(EX)$('hint').hidden=true;
+}
+function go(n){if(!pool.length)return;i=(i+n+pool.length)%pool.length;open=false;render()}
+function mark(v){if(!pool.length)return;const k=pool[i];v?known.add(k):known.delete(k);if($("pend").checked&&v){pool.splice(i,1);if(i>=pool.length)i=0;open=false;render()}else go(1)}
+const ch=$("chips");
+[["*","Todas"],...Object.entries(C)].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k==="*");b.onclick=()=>{cat=k;[...ch.children].forEach(x=>x.setAttribute("aria-pressed",x===b));build()};ch.appendChild(b)});
+$("card").onclick=()=>{if(EX)return;if(pool.length){open=!open;render()}};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("ok").onclick=()=>mark(true);$("rev").onclick=()=>mark(false);
+$("pend").onchange=build;
+const drawStrip=()=>{$("strip").innerHTML=Object.keys(C).map(k=>`<span style="color:${K[k]}">${svg(k)}</span>`).join("")};
+$("shuf").onclick=()=>{for(let j=pool.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[pool[j],pool[r]]=[pool[r],pool[j]]}i=0;open=false;render()};
+const G=(x,y,s,r,t)=>`<g transform='translate(${x} ${y}) rotate(${r}) scale(${s})'>${t}</g>`;
+const BA=h=>{let t="<rect x='-40' y='-16' width='80' height='32' rx='16'/>";if(h){t+="<rect x='-26' y='-6' width='52' height='12' rx='6' stroke-dasharray='1 5' stroke-width='3'/>";for(let x=-32;x<=32;x+=8)t+=`<path d='M${x} -16v-7M${x} 16v7'/>`}return t};
+const CH=n=>{let t='';for(let k=0;k<n;k++)t+=`<circle cx='${k*12}' cy='${(Math.sin(k)*5).toFixed(1)}' r='5'/>`;return t};
+const VI=()=>{let t="<circle r='22'/><circle r='13' stroke-dasharray='1 5' stroke-width='3'/>";for(let a=0;a<14;a++){const c=Math.cos(a*.4488),s=Math.sin(a*.4488);t+=`<path d='M${(c*22).toFixed(1)} ${(s*22).toFixed(1)}L${(c*30).toFixed(1)} ${(s*30).toFixed(1)}'/><circle cx='${(c*34).toFixed(1)}' cy='${(s*34).toFixed(1)}' r='3'/>`}return t};
+const FL="<ellipse rx='15' ry='10'/><circle cx='-4' cy='-2' r='2'/><circle cx='4' cy='2' r='2'/><path d='M15 0c12-12 20 12 34 0'/>";
+const AM="<path d='M-30 0c0-18 18-26 30-20s32 4 30 22-14 26-30 24-30-8-30-26z'/><circle cx='-8' cy='-4' r='3'/><circle cx='8' cy='6' r='3'/><circle cx='10' cy='-8' r='3'/><circle cx='-14' cy='10' r='3'/>";
+const CL="<circle r='7'/><circle cx='12' cy='-6' r='7'/><circle cx='13' cy='9' r='7'/><circle cx='-3' cy='15' r='7'/><circle cx='-14' cy='6' r='7'/>";
+const SF="<circle r='44'/><circle r='34' stroke-dasharray='1 7' stroke-width='4'/><circle r='23' stroke-dasharray='1 7' stroke-width='4'/><circle r='11' stroke-dasharray='1 6' stroke-width='4'/>";
+$('bg').innerHTML=[G(60,50,.8,0,VI()),G(290,40,.9,8,CH(7)),G(350,120,.7,-30,BA(0)),G(40,170,.9,0,CL),G(110,190,.8,40,CL),G(330,260,1,0,AM),G(150,320,.8,-25,BA(1)),G(260,330,.7,25,BA(0)),G(60,300,.7,70,CH(6)),G(220,230,.6,-60,BA(0)),G(310,480,1.1,0,SF),G(50,520,1.15,-32,BA(1)),G(160,660,1,20,BA(1)),G(340,680,.9,0,VI()),G(70,740,.9,0,VI()),G(250,610,.8,-50,BA(0)),G(120,430,.7,-20,BA(0)),G(360,570,.8,0,CL),G(200,760,.9,-10,CH(8))].join('');
+let EX=false,shownK=-1,graded=false,exN=0,exS=0;
+const SW=new Set('de la el los las un una y o en con por para que se su sus al del es son a e lo como mas sin sobre entre hasta desde cada ya no si ni'.split(' '));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ');
+function keys(a){const o=[];norm(a).split(' ').forEach(w=>{if(w&&!SW.has(w)&&(w.length>=3||/^\d+$/.test(w))&&!o.includes(w))o.push(w)});return o}
+function grade(){
+ const k=pool[i];if(k===undefined||graded)return;const q=D[k][1],a=D[k][2],u=norm($('ans').value);
+ if(!u.trim()){$('res').textContent='Escribí tu respuesta primero.';return}
+ const ks=keys(a),hit=[],miss=[];
+ ks.forEach(w=>{const m=/^\d+$/.test(w)?(' '+u+' ').includes(' '+w+' '):u.includes(w.length>=6?w.slice(0,Math.ceil(w.length*.7)):w);(m?hit:miss).push(w)});
+ let p=ks.length?hit.length/ks.length:0,note='';
+ if(/^V o F/.test(q)){const ok=/^FALSO/.test(a)?'falso':'verdadero',no=ok==='falso'?'verdadero':'falso';if(!u.includes(ok)||u.includes(no)){p=Math.min(p,.2);note=`<p class='k-no'>En V o F tenés que indicar si es ${ok.toUpperCase()}.</p>`}else p=Math.max(p,.6)}
+ const lv=p>=.5?['Correcto','#2d7a3e',1]:p>=.25?['Parcial','#b8860b',.5]:['Incorrecto','#b4452f',0];
+ graded=true;exN++;exS+=lv[2];if(lv[2]===1)known.add(k);else known.delete(k);open=true;$('chk').disabled=true;
+ $('res').innerHTML=`<span class='badge' style='background:${lv[1]}'>${lv[0]} · ${Math.round(p*100)}%</span>${note}<p>${hit.length?`<span class='k-ok'>Acertaste: ${hit.join(', ')}</span><br>`:''}${miss.length?`<span class='k-no'>Faltó: ${miss.slice(0,14).join(', ')}</span>`:''}</p><p>Comparé tu respuesta con las palabras clave de la tarjeta; si estás de acuerdo con el resultado, tocá La sé o Repasar.</p>`+(i===pool.length-1?`<p><b>Fin del examen: ${exS}/${exN} (${Math.round(exS/exN*100)}%)</b></p>`:'');
+ render();
+}
+$('mode').onclick=()=>{if(gOn)gShow(false);EX=!EX;open=false;shownK=-1;exN=0;exS=0;graded=false;render()};
+$('chk').onclick=grade;
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))grade()});
+const GM=[['Penicilina','wall'],['Ampicilina','wall'],['Cefadroxilo','wall'],['Cefotaxima','wall'],['Ceftriaxona','wall'],['Ertapenem','wall'],['Meropenem','wall'],['Aztreonam','wall'],['Vancomicina','wall'],['Teicoplanina','wall'],['Amikacina','r30'],['Gentamicina','r30'],['Estreptomicina','r30'],['Doxiciclina','r30'],['Tigeciclina','r30'],['Clindamicina','r50'],['Claritromicina','r50'],['Azitromicina','r50'],['Eritromicina','r50'],['Linezolid','r50'],['Daptomicina','mem'],['Colistina','mem']];
+const OPT=[['wall','Pared'],['r30','Ribosoma 30S'],['r50','Ribosoma 50S'],['mem','Membrana']];
+let gOn=false,gq=[],gi=0,gLives=3,gScore=0,gStreak=0,gMiss=[],gLock=false,gDone=false,gT=0,gI=null;
+const shuf=a=>{for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+function gShow(on){gOn=on;[$('card'),$('exam'),$('chips'),document.querySelector('.row')].forEach(e=>e.style.display=on?'none':'');$('game').hidden=!on;$('gm').textContent=on?'Modo práctica':'Juego';if(on)EX=false;else{clearInterval(gI);render()}}
+function gHud(){$('gl').textContent='♥'.repeat(gLives)+'♡'.repeat(3-gLives);$('gs').textContent='Puntos: '+gScore;$('gk').textContent='Racha: '+gStreak}
+function gTick(){gT=Date.now();clearInterval(gI);gI=setInterval(()=>{const f=1-(Date.now()-gT)/12000;$('gb').style.width=Math.max(0,f*100)+'%';if(f<=0)gPick(null)},100)}
+function gNext(){if(gLives<=0||gi>=gq.length)return gEnd();gLock=false;$('gx').hidden=true;$('gf').innerHTML='';const q=gq[gi];$('gq').textContent='¿Cómo actúa '+q[0]+'?';
+ $('go').innerHTML=shuf(OPT.slice()).map(o=>`<button class='gopt' data-m='${o[0]}'><svg viewBox='0 0 200 110'>${DR[o[0]]()}</svg><b>${o[1]}</b></button>`).join('');
+ $('go').querySelectorAll('.gopt').forEach(b=>b.onclick=()=>gPick(b.dataset.m));gHud();gTick()}
+function gPick(m){if(gLock)return;gLock=true;clearInterval(gI);const q=gq[gi],ok=m===q[1],left=Math.max(0,12-(Date.now()-gT)/1000);
+ document.querySelectorAll('.gopt').forEach(b=>{if(b.dataset.m===q[1])b.classList.add('ok');else if(b.dataset.m===m)b.classList.add('no')});
+ if(ok){gStreak++;gScore+=10+Math.min(gStreak,5)*2+Math.ceil(left/3)}else{gLives--;gStreak=0;gMiss.push(q[0]+' ('+OPT.find(o=>o[0]===q[1])[1]+')')}
+ $('gf').innerHTML=`<b class='${ok?'k-ok':'k-no'}'>${ok?'¡Correcto!':(m?'No.':'Se acabó el tiempo.')}</b> ${q[0]}: ${CAP[q[1]]}`;
+ gHud();$('gx').hidden=false;$('gx').textContent=(gLives<=0||gi+1>=gq.length)?'Ver resultado':'Siguiente'}
+function gEnd(){clearInterval(gI);let best=0;try{best=+localStorage.getItem('mx_best')||0;if(gScore>best){best=gScore;localStorage.setItem('mx_best',best)}}catch(e){best=Math.max(best,gScore)}
+ $('go').innerHTML='';$('gb').style.width='0';$('gq').textContent='Resultado';$('gx').hidden=false;$('gx').textContent='Jugar de nuevo';gDone=true;
+ $('gf').innerHTML=`<p><b>${gLives<=0?'Te quedaste sin vidas':'¡Terminaste!'}</b> · Puntos: ${gScore} · Récord: ${best}</p>`+(gMiss.length?`<p class='k-no'>Para repasar: ${gMiss.join(', ')}</p>`:`<p class='k-ok'>¡Sin errores!</p>`)}
+function gStart(){gShow(true);document.documentElement.style.setProperty('--acc',K.A);gq=shuf(GM.slice()).slice(0,12);gi=0;gLives=3;gScore=0;gStreak=0;gMiss=[];gDone=false;gNext()}
+$('gm').onclick=()=>{if(gOn)gShow(false);else gStart()};
+$('gx').onclick=()=>{if(gDone)return gStart();gi++;gNext()};
+const VOPT=[['live','Viva atenuada'],['inact','Inactivada / recombinante'],['toxoid','Toxoide / acelular'],['conj','Conjugada']];
+const GV=[['Triple viral','live'],['Varicela','live'],['Rotavirus','live'],['Dengue (TAK-003)','live'],['BCG','live'],['Fiebre amarilla','live'],['Hepatitis B','inact'],['Hepatitis A','inact'],['Antigripal','inact'],['VSR (Abrysvo)','inact'],['VPH','inact'],['Polio inactivada (IPV)','inact'],['Hib','conj'],['Neumococo 13v','conj'],['Meningococo ACWY','conj'],['dTpa (triple acelular)','toxoid'],['Doble adultos (dT)','toxoid'],['Antitetánica','toxoid']];
+const VF=[['La vacuna de hepatitis A está contraindicada en inmunosuprimidos',0,'Es inactivada: se puede dar. Se contraindican las vacunas vivas.'],['El aztreonam sirve para infecciones por Staphylococcus y Streptococcus',0,'Cubre solo Gram negativos aerobios.'],['C. difficile se trata con clindamicina',0,'La clindamicina es factor de riesgo. Se usa vancomicina oral o fidaxomicina.'],['En tifoidea con disentería bacilar se puede tratar con vancomicina',0,'Salmonella y Shigella son Gram negativos: la vancomicina no los cubre.'],['Diplococo Gram + en LCR: se sospecha meningococo y se da penicilina',0,'Diplococo Gram + es neumococo; el meningococo es Gram negativo.'],['Un cocobacilo Gram negativo en LCR sugiere H. influenzae',1,'Cocobacilo Gram negativo = H. influenzae.'],['Se hace profilaxis con rifampicina a contactos de meningitis por neumococo',0,'Solo se hace para meningococo y Hib.'],['Los contactos de un caso de meningitis por Listeria necesitan profilaxis',0,'No: la fuente es alimentaria, no se transmite de persona a persona.'],['La daptomicina sirve para tratar neumonía',0,'La inactiva el surfactante pulmonar.'],['La daptomicina es útil contra SAMR y enterococo resistente a vancomicina',1,'Cubre Gram positivos resistentes: SAMR y ERV.'],['La tigeciclina es de elección en bacteriemia',0,'Tiene bajos niveles séricos: no se usa en bacteriemia ni ITU.'],['El signo de la ampicilina aparece en la mononucleosis infecciosa',1,'Exantema por ampicilina o amoxicilina en EBV; no es alergia verdadera.'],['La dTpa se aplica en cada embarazo desde la semana 20',1,'Protege al recién nacido contra la coqueluche.'],['La vacuna triple viral se puede dar en el embarazo',0,'Es de virus vivos atenuados: está contraindicada.'],['La gastroenteritis por rotavirus se trata con antibióticos',0,'Se trata con hidratación (SRO); los antibióticos no sirven.'],['En el botulismo del lactante están indicados los aminoglucósidos',0,'Se evitan; se da inmunoglobulina o antitoxina y soporte.'],['La fiebre hemorrágica argentina tiene vacuna (Candid#1)',1,'Virus vivo atenuado, para población de riesgo en zona endémica.'],['Una VDRL reactiva se confirma con una prueba treponémica',1,'La VDRL puede dar falsos positivos biológicos.'],['En la meningitis criptocócica en SIDA se inicia el TARV de inmediato',0,'Se demora 4 a 6 semanas por el riesgo de IRIS.'],['La mucormicosis rinocerebral se asocia a cetoacidosis diabética',1,'Es el factor predisponente clásico.'],['El voriconazol cubre Mucorales',0,'No: se usa anfotericina B liposomal.'],['La bacteriuria asintomática en embarazada siempre se trata',1,'Por el riesgo de pielonefritis y parto prematuro.'],['El ertapenem cubre Pseudomonas',0,'No cubre Pseudomonas, Acinetobacter ni enterococo.'],['La clindamicina inhibe la producción de toxinas bacterianas',1,'Por eso se usa en fascitis necrotizante y shock tóxico.']];
+let gMode='ab';
+const MENU=[['ab','Antibióticos','¿Cómo actúa?'],['vac','Vacunas','¿Qué tipo es?'],['vf','Verdadero o falso','Afirmaciones del bolillero'],['mix','Mezcla','De todo un poco'],['hts','Infect','Juego de cartas y dados: recluta héroes y vencé patógenos'],['rol','Guardia (rol)','Sos el médico de guardia: 6 pacientes, diagnóstico y conducta'],['prac','Modo práctica','Volver a las tarjetas']];
+function gMenu(t){clearInterval(gI);$('gq').textContent=t||'Elegí un juego';$('gb').style.width='0';$('gf').innerHTML='';$('gx').hidden=true;
+ $('go').innerHTML=MENU.map(m=>`<button class='gopt' data-g='${m[0]}'><b>${m[1]}</b>${m[2]}</button>`).join('');
+ $('go').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>b.dataset.g==='prac'?gShow(false):gStart(b.dataset.g))}
+const QB={
+ ab:()=>shuf(GM.slice()).map(([n,m])=>({t:'¿Cómo actúa '+n+'?',o:OPT.map(o=>[o[0],o[1],o[0]]),a:m,e:CAP[m],m:n+' ('+OPT.find(o=>o[0]===m)[1]+')'})),
+ vac:()=>shuf(GV.slice()).map(([n,m])=>({t:'¿Qué tipo de vacuna es '+n+'?',o:VOPT.map(o=>[o[0],o[1],o[0]]),a:m,e:CAP[m],m:n+' ('+VOPT.find(o=>o[0]===m)[1]+')'})),
+ vf:()=>shuf(VF.slice()).map(([t,v,e])=>({t:'Verdadero o falso: '+t,o:[['v','Verdadero'],['f','Falso']],a:v?'v':'f',e:e,m:t}))};
+function gStart(g){gMode=g;gShow(true);document.documentElement.style.setProperty('--acc',K[{ab:'A',vac:'V',vf:'O',mix:'H'}[g]]);
+ gq=g==='mix'?shuf([...QB.ab().slice(0,4),...QB.vac().slice(0,4),...QB.vf().slice(0,4)]):QB[g]().slice(0,12);
+ gi=0;gLives=3;gScore=0;gStreak=0;gMiss=[];gDone=false;gNext()}
+function gNext(){if(gLives<=0||gi>=gq.length)return gEnd();gLock=false;$('gx').hidden=true;$('gf').innerHTML='';const q=gq[gi];$('gq').textContent=q.t;
+ const o=q.o.length>2?shuf(q.o.slice()):q.o;
+ $('go').innerHTML=o.map(x=>`<button class='gopt' data-m='${x[0]}'>${x[2]?`<svg viewBox='0 0 200 110'>${DR[x[2]]()}</svg>`:''}<b>${x[1]}</b></button>`).join('');
+ $('go').querySelectorAll('.gopt').forEach(b=>b.onclick=()=>gPick(b.dataset.m));gHud();gTick()}
+function gPick(m){if(gLock)return;gLock=true;clearInterval(gI);const q=gq[gi],ok=m===q.a,left=Math.max(0,12-(Date.now()-gT)/1000);
+ document.querySelectorAll('#go .gopt').forEach(b=>{if(b.dataset.m===q.a)b.classList.add('ok');else if(b.dataset.m===m)b.classList.add('no')});
+ if(ok){gStreak++;gScore+=10+Math.min(gStreak,5)*2+Math.ceil(left/3)}else{gLives--;gStreak=0;gMiss.push(q.m)}
+ $('gf').innerHTML=`<b class='${ok?'k-ok':'k-no'}'>${ok?'¡Correcto!':(m?'No.':'Se acabó el tiempo.')}</b> ${q.e}`;
+ gHud();$('gx').hidden=false;$('gx').textContent=(gLives<=0||gi+1>=gq.length)?'Ver resultado':'Siguiente'}
+function gEnd(){clearInterval(gI);let best=0;const K2='mx_'+gMode;try{best=+localStorage.getItem(K2)||0;if(gScore>best){best=gScore;localStorage.setItem(K2,best)}}catch(e){best=Math.max(best,gScore)}
+ gDone=true;gMenu('Resultado');
+ $('gf').innerHTML=`<p><b>${gLives<=0?'Te quedaste sin vidas':'¡Terminaste!'}</b> · Puntos: ${gScore} · Récord: ${best}</p>`+(gMiss.length?`<p class='k-no'>Para repasar: ${gMiss.join(' · ')}</p>`:`<p class='k-ok'>¡Sin errores!</p>`)+`<p>Elegí otro juego o repetí este:</p>`}
+$('gm').onclick=()=>{if(gOn)gShow(false);else{gShow(true);gLives=3;gScore=0;gStreak=0;gHud();gMenu()}};
+$('gx').onclick=()=>{gi++;gNext()};
+const CASOS=[
+['Niño de 8 años con fiebre, cefalea y un exantema con pápulas, vesículas y costras a la vez en el tronco.',['¿Cuál es el diagnóstico?',['Varicela','Sarampión','Rubéola','Escarlatina'],0,'Lesiones en distintos estadios (cielo estrellado): varicela.'],['Diagnóstico: varicela. ¿Qué indicás?',['Paracetamol, higiene y aislamiento hasta las costras','Aspirina para la fiebre','Amoxicilina','Corticoides'],0,'Nunca aspirina (síndrome de Reye). Aciclovir solo si tiene más de 12 años, está inmunosuprimido o es grave.'],'Varicela'],
+['Hombre con HIV y CD4 de 40: cefalea de 2 semanas, fiebre y sin rigidez de nuca. El LCR tiene presión de apertura alta.',['¿Cuál es el diagnóstico?',['Meningitis criptocócica','Meningitis por neumococo','Toxoplasmosis','Meningitis tuberculosa'],0,'CD4 menor de 100, cefalea subaguda e hipertensión endocraneana: criptococo. Se confirma con antígeno criptocócico y tinta china.'],['Diagnóstico confirmado. ¿Cuál es la conducta?',['Anfotericina B liposomal + flucitosina y punciones evacuadoras','Fluconazol solo y alta','Ceftriaxona + vancomicina','Iniciar el TARV hoy mismo'],0,'Inducción con anfotericina + flucitosina por 2 semanas. El TARV se demora 4 a 6 semanas por el riesgo de IRIS.'],'Criptococo'],
+['Trabajador rural de la zona pampeana, en plena cosecha, con fiebre alta, mialgias, petequias, leucopenia y plaquetopenia.',['¿Cuál es el diagnóstico más probable?',['Fiebre hemorrágica argentina','Leptospirosis','Dengue','Hantavirus'],0,'Zona pampeana, cosecha y roedor Calomys: virus Junin.'],['Va en el 3.er día de fiebre. ¿Qué hacés?',['Plasma inmune de convaleciente y derivación a un centro de referencia','Aspirina y control en casa','Doxiciclina por 7 días','Observación ambulatoria una semana'],0,'El plasma inmune en los primeros 8 días baja mucho la mortalidad. Se evita la aspirina por las hemorragias.'],'Fiebre hemorrágica argentina'],
+['Una enfermera se pincha con una aguja usada en un paciente con HIV.',['¿Qué hacés primero?',['Lavar con agua y jabón, sin exprimir','Exprimir la herida y usar lavandina','Esperar las serologías para actuar','Cubrirla y seguir trabajando'],0,'Lavado inmediato con agua y jabón. No se exprime ni se usa lavandina.'],['Pasó 1 hora. ¿Qué indicás?',['Profilaxis con TARV por 28 días, lo antes posible','Esperar 6 semanas a la serología','Solo vacuna antitetánica','Penicilina benzatínica'],0,'La profilaxis se inicia idealmente en menos de 2 horas y hasta 72 horas. También se evalúan hepatitis B y tétanos.'],'Punción accidental'],
+['Bebé de 5 meses con constipación, llanto débil, mala succión, ptosis e hipotonía. Su abuela le dio miel.',['¿Cuál es el diagnóstico?',['Botulismo del lactante','Sepsis neonatal','Gastroenteritis por rotavirus','Meningitis'],0,'Las esporas de la miel colonizan el intestino y producen toxina.'],['Diagnóstico: botulismo del lactante. ¿Qué indicás?',['Antitoxina o inmunoglobulina antibotulínica y soporte ventilatorio','Gentamicina','Ceftriaxona sola','Rehidratación oral y alta'],0,'Se evitan los aminoglucósidos. No se da miel antes del año.'],'Botulismo del lactante'],
+['Joven con uretritis, artritis de rodilla y conjuntivitis.',['¿Cuál es el diagnóstico?',['Síndrome de Reiter (artritis reactiva)','Gota','Artritis séptica por S. aureus','Fiebre reumática'],0,'Uretritis + artritis + conjuntivitis, con HLA-B27; aparece tras Chlamydia o enteritis.'],['Diagnóstico: artritis reactiva con uretritis. ¿Qué indicás?',['AINE y doxiciclina por la Chlamydia','Corticoides en altas dosis y alta','Colchicina','Penicilina benzatínica'],0,'AINE y tratar el germen causal; sulfasalazina si persiste.'],'Reiter'],
+['Mujer diabética en cetoacidosis con dolor facial, proptosis y una escara negra en el paladar.',['¿Cuál es el diagnóstico?',['Mucormicosis rinocerebral','Sinusitis bacteriana','Celulitis orbitaria simple','Herpes zóster'],0,'Cetoacidosis + escara negra: Mucorales.'],['Diagnóstico: mucormicosis. ¿Qué hacés?',['Desbridamiento, anfotericina B liposomal y control de la cetoacidosis','Voriconazol','Amoxicilina-clavulánico','Corticoides'],0,'El voriconazol no cubre Mucorales. Hay que corregir la cetoacidosis.'],'Mucormicosis']];
+QB.rol=()=>{document.documentElement.style.setProperty('--acc',K.H);return shuf(CASOS.slice()).slice(0,6).flatMap((c,n)=>[1,2].map(s=>{const p=c[s];return{t:s===1?`Caso ${n+1} de 6\n${c[0]}\n\n${p[0]}`:`Caso ${n+1} de 6 · ${p[0]}`,o:p[1].map((x,k)=>[String(k),x,null]),a:String(p[2]),e:p[3],m:c[3]+(s===1?' (diagnóstico)':' (conducta)'),s:25}}))};
+function gTick(){const q=gq[gi],S=((q&&q.s)||12)*1000;gT=Date.now();clearInterval(gI);gI=setInterval(()=>{const f=1-(Date.now()-gT)/S;$('gb').style.width=Math.max(0,f*100)+'%';if(f<=0)gPick(null)},100)}
+function gPick(m){if(gLock)return;gLock=true;clearInterval(gI);const q=gq[gi],S=q.s||12,ok=m===q.a,left=Math.max(0,S-(Date.now()-gT)/1000);
+ document.querySelectorAll('#go .gopt').forEach(b=>{if(b.dataset.m===q.a)b.classList.add('ok');else if(b.dataset.m===m)b.classList.add('no')});
+ if(ok){gStreak++;gScore+=10+Math.min(gStreak,5)*2+Math.ceil(left*4/S)}else{gLives--;gStreak=0;gMiss.push(q.m)}
+ $('gf').innerHTML=`<b class='${ok?'k-ok':'k-no'}'>${ok?'¡Correcto!':(m?'No.':'Se acabó el tiempo.')}</b> ${q.e}${!ok&&gMode==='rol'?' El paciente se complica.':''}`;
+ gHud();$('gx').hidden=false;$('gx').textContent=(gLives<=0||gi+1>=gq.length)?'Ver resultado':'Siguiente'}
+const _ge=gEnd;gEnd=function(){_ge();if(gMode==='rol'){const r=gScore>=190?'Jefe de guardia':gScore>=130?'Residente senior':gScore>=70?'Residente':'Practicante';$('gf').innerHTML=`<p><b>Rango: ${r}</b></p>`+$('gf').innerHTML}};
+const HER=[['Dra. Penicilina','A',7,'b'],['Dr. Ribosoma','A',8,'d'],['Vacunadora Conjugada','V',6,'d'],['Enfermero Atenuado','V',8,'c'],['Neuróloga Meninges','M',7,'b'],['Dr. LCR','M',9,'c'],['Infectólogo TARV','H',8,'c'],['Dra. CD4','H',7,'d'],['Epidemióloga Pampa','O',6,'b'],['Dr. Bromatología','O',8,'d']];
+const MON=[['Neumococo resistente','A',10,8],['C. difficile','A',9,7],['Sarampión','V',10,8],['Varicela','V',8,6],['Meningococo','M',11,9],['Criptococo','H',12,10],['CMV en HIV','H',11,9],['Fiebre hemorrágica Junin','O',12,10],['Botulismo','O',10,8],['Mucormicosis','O',11,9]];
+const EFF={d:'Robás 1 carta',b:'+3 a tu próximo ataque',c:'+1 a tu próximo ataque'};
+const FACE=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let S=null;
+const d6=()=>1+Math.floor(Math.random()*6);
+const pb=m=>S.party.reduce((t,i)=>t+(HER[i][1]===MON[m][1]?2:0),0);
+const lg=t=>{S.log.push(t);if(S.log.length>4)S.log.shift()};
+function htsStart(){gShow(true);$('game').hidden=true;$('hts').hidden=false;document.documentElement.style.setProperty('--acc',K.O);
+ const deck=shuf(HER.map((x,k)=>k)),mons=shuf(MON.map((x,k)=>k));
+ S={deck:deck,mons:mons,hand:deck.splice(0,5),party:[],board:mons.splice(0,3),ap:3,turn:1,kills:0,boost:0,used:{},log:['¡Empieza la guardia! Reclutá héroes, tené los dados a mano y destruí 3 patógenos. No hay límite de turnos. Solo suman los héroes de la misma clase que el patógeno (+2).'],q:null,dice:null,over:''};htsDraw()}
+function htsCheck(){const s=S;if(s.kills>=3)s.over='win'}
+function htsDraw(){const s=S,cls=new Set(s.party.map(i=>HER[i][1])).size;
+ const ic=c=>`<span class='hc' style='color:${K[c]}'>${svg(c)}</span>`;
+ let h=`<p class='sub'><b>INFECT</b></p><div class='ghud'><span>Turno ${s.turn}</span><span>PA ${'●'.repeat(s.ap)+'○'.repeat(3-s.ap)}</span></div><p class='sub'>Vencidos ${s.kills}/3</p>`;
+ 
+ h+=`<p class='log'>${s.log.join('<br>')}</p>`;
+ if(s.over){const m={win:'¡Ganaste la guardia!'}[s.over];$('hts').innerHTML=h+`<p class='gq'>${m}</p><button class='hb' data-a='again'>Jugar de nuevo</button> <button class='hb' data-a='menu'>Menú de juegos</button>`;return}
+ if(s.q){const q=s.q.q;$('hts').innerHTML=h+`<h3>Jugada de conocimiento</h3><p class='log'>Acertá y sumás +2 al ataque; si fallás, −1.</p><p class='gq'>${q.t}</p><div class='ggrid'>${s.q.o.map((o,k)=>`<button class='gopt' data-a='ans' data-i='${k}'><b>${o[1]}</b></button>`).join('')}</div>`;return}
+ h+='<h3>Patógenos</h3>'+s.board.map((m,k)=>{const M=MON[m];return `<div class='hcard'>${ic(M[1])}<span><b>${M[0]}</b><br>Necesitás ${M[2]}+ (equipo +${pb(m)}${s.boost?' y +'+s.boost:''})</span><button class='hb' data-a='atk' data-i='${k}' ${s.ap<2?'disabled':''}>Atacar (2 PA)</button></div>`}).join('');
+ h+='<h3>Tu equipo</h3>'+(s.party.length?s.party.map((k,i)=>{const hh=HER[k];return `<div class='hcard'>${ic(hh[1])}<span><b>${hh[0]}</b><br>${EFF[hh[3]]} (dados ${hh[2]}+)</span><button class='hb' data-a='ab' data-i='${i}' ${s.used[i]?'disabled':''}>Habilidad</button></div>`}).join(''):"<p class='log'>Todavía no reclutaste héroes.</p>");
+ h+='<h3>Tu mano</h3>'+s.hand.map((k,i)=>{const hh=HER[k];return `<div class='hcard'>${ic(hh[1])}<span><b>${hh[0]}</b><br>${EFF[hh[3]]} (dados ${hh[2]}+)</span><button class='hb' data-a='play' data-i='${i}' ${s.ap<1?'disabled':''}>Jugar (1 PA)</button></div>`}).join('');
+ h+=`<div class='row'><button class='hb' data-a='draw' ${s.ap<1||s.hand.length>=7?'disabled':''}>Robar (1 PA)</button><button class='hb' data-a='end'>Terminar turno</button></div>`;
+ $('hts').innerHTML=h}
+$('hts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!S||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,s=S;
+ if(a==='again')return htsStart();
+ if(a==='menu'){gShow(true);return gMenu()}
+ if(s.over)return;
+ if(a==='draw'&&s.ap>=1&&s.hand.length<7){if(!s.deck.length)s.deck=shuf(HER.map((x,k)=>k).filter(k=>!s.hand.includes(k)&&!s.party.includes(k)));const c=s.deck.shift();if(c!==undefined){s.hand.push(c);s.ap--;lg('Robaste a '+HER[c][0]+'.')}}
+ else if(a==='play'&&s.ap>=1){const c=s.hand.splice(i,1)[0];s.party.push(c);s.ap--;lg(HER[c][0]+' se suma a tu equipo.')}
+ else if(a==='ab'&&!s.used[i]){const k=s.party[i],x=d6(),y=d6(),hh=HER[k];s.dice=[x,y];s.used[i]=1;RR={title:hh[0]+' · Habilidad',d:[x,y],mods:[],t:hh[2],out:x+y>=hh[2]?'win':'pen',winT:'¡ÉXITO!',loseT:'¡FALLO!'};
+  if(x+y>=hh[2]){if(hh[3]==='d'&&s.deck.length&&s.hand.length<7)s.hand.push(s.deck.shift());if(hh[3]==='b')s.boost+=3;if(hh[3]==='c')s.boost+=1;lg(hh[0]+': sacaste '+(x+y)+' y funcionó. '+EFF[hh[3]]+'.')}else lg(hh[0]+': sacaste '+(x+y)+' y necesitabas '+hh[2]+'. Falló.')}
+ else if(a==='atk'&&s.ap>=2){const t=['ab','vac','vf'][Math.floor(Math.random()*3)],q=QB[t]()[0];s.q={m:i,q:q,o:q.o.length>2?shuf(q.o.slice()):q.o}}
+ else if(a==='ans'&&s.q){const q=s.q.q,ok=s.q.o[i][0]===q.a,mi=s.board[s.q.m],M=MON[mi],x=d6(),y=d6(),tot=x+y+pb(mi)+s.boost+(ok?2:-1);
+  s.dice=[x,y];s.ap-=2;RR={title:'Ataque a '+M[0],d:[x,y],mods:[['Equipo',pb(mi)]].concat(s.boost?[['Habilidad',s.boost]]:[],[[ok?'Conocimiento':'Error',ok?2:-1]]),t:M[2],out:tot>=M[2]?'win':tot<=M[3]?'pen':'mid',winT:'¡ERRADICADO!',loseT:'¡'+M[0]+' te contagia!',midT:'NO ALCANZÓ'};lg((ok?'Respuesta correcta (+2). ':'Respuesta incorrecta (−1). ')+q.e);
+  lg('Dados '+x+'+'+y+', equipo +'+pb(mi)+(s.boost?', habilidad +'+s.boost:'')+' = '+tot+' contra '+M[2]+'.');
+  if(tot>=M[2]){s.kills++;lg('¡Venciste a '+M[0]+'!');const nx=s.mons.shift();if(nx!==undefined)s.board[s.q.m]=nx;else s.board.splice(s.q.m,1)}
+  else if(tot<=M[3]){lg(M[0]+' te contagia, pero no perdés el turno.')}else lg('No alcanzó, pero no pasó nada grave.');
+  s.boost=0;s.q=null}
+ else if(a==='end'){s.turn++;s.ap=3;s.used={};const r=d6();s.dice=[r];RR={title:'Dado de brote',d:[r],mods:[],t:2,out:r>=2?'win':'pen',winT:'SIN BROTE',loseT:'¡BROTE EN LA GUARDIA!'};if(r===1){lg('Brote en la guardia (dado 1), pero seguís jugando.')}else lg('Fin del turno. Dado de brote: '+r+'.')}
+ htsCheck();if(RR){const rr=RR;RR=null;rollOv(rr,()=>htsDraw())}else htsDraw()};
+const _gs=gShow;gShow=function(on){_gs(on);$('hts').hidden=true};
+const _gst=gStart;gStart=function(g){if(g==='hts')htsStart();else _gst(g)};
+let RR=null,dovT=null;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dieCube(v){let f='';for(let n=1;n<=6;n++){f+=`<div class='face f${n}'>`+[0,1,2,3,4,5,6,7,8].map(c=>`<i class='${PIPS[n].includes(c)?'p':''}'></i>`).join('')+'</div>'}return `<div class='dwrap'><div class='dcube s${v}'>${f}</div></div>`}
+function rollOv(R,cb){const o=$('dov');clearTimeout(dovT);o.className='';o.hidden=false;
+ const tot=R.d.reduce((a,b)=>a+b,0)+R.mods.reduce((a,m)=>a+m[1],0);
+ o.innerHTML=`<div class='dtitle'>${R.title}</div><div class='dice3' id='d3'>${R.d.map(dieCube).join('')}</div><div class='dform' id='dfm'></div><div class='dres' id='drs'></div><div class='dtitle' style='opacity:.6;font-size:.75rem'>Tocá para continuar</div>`;
+ let closed=false;const close=()=>{if(closed)return;closed=true;clearTimeout(dovT);o.hidden=true;o.className='';cb()};
+ o.onclick=close;
+ dovT=setTimeout(()=>{if(closed)return;
+  const terms=R.d.map(v=>`<span>${v}<small>dado</small></span>`).concat(R.mods.map(m=>`<span>${m[1]<0?'−':'+'} ${Math.abs(m[1])}<small>${m[0]}</small>`+'</span>'));
+  $('dfm').innerHTML=terms.join(' + ').replace(/\+ <span>−/g,'<span>−').replace(/\+ <span>\+/g,'<span>+')+` <span>= <b>${tot}</b><small>total</small></span> <span>vs <b>${R.t}+</b><small>objetivo</small></span>`;
+  $('dfm').classList.add('on');
+  const win=R.out==='win',mid=R.out==='mid';
+  $('drs').textContent=win?R.winT:mid?R.midT:R.loseT;
+  o.classList.add(win?'dwin':mid?'dmid':'dfail');
+  if(win){const d3=$('d3');for(let k=0;k<22;k++){const p=document.createElement('i');p.className='pt';const a=Math.random()*6.283,r=90+Math.random()*110;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');p.style.setProperty('--pc',['#4ff0b0','#ffd166','#fff'][k%3]);d3.appendChild(p)}}
+  dovT=setTimeout(close,1800)},1350)}
+const LT=matchMedia('(prefers-color-scheme: light)'),RT=document.documentElement;
+const SUN="<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' style='vertical-align:-3px'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4'/></svg>";
+const MOON="<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-3px'><path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/></svg>";
+function setTheme(t){RT.dataset.theme=t;K=t==='light'?KL:KD;$('tg').innerHTML=t==='light'?SUN+' Claro':MOON+' Oscuro';drawStrip();render()}
+$('tg').onclick=()=>setTheme(RT.dataset.theme==='light'?'dark':'light');
+LT.onchange=e=>setTheme(e.matches?'light':'dark');
+setTheme(LT.matches?'light':'dark');build();
+</script></body></html>

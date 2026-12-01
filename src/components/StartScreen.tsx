@@ -21,13 +21,14 @@ interface StartScreenProps {
   totalQuestions: number;
   onOpenAdmin: () => void;
   onOpenFlashcards: () => void;
+  onOpenGames: () => void;
   questionsLoadError?: string;
 }
 
 const SIMULACROS_ACCESS_KEY = 'aprobados_simulacros_access';
 const SIMULACROS_PASSWORD = 'Profesorx2026';
 
-export function StartScreen({ onStart, onQuickGame, challengeData, universities, subjects, chairs, taxonomyError, totalQuestions, onOpenAdmin, onOpenFlashcards, questionsLoadError }: StartScreenProps) {
+export function StartScreen({ onStart, onQuickGame, challengeData, universities, subjects, chairs, taxonomyError, totalQuestions, onOpenAdmin, onOpenFlashcards, onOpenGames, questionsLoadError }: StartScreenProps) {
   const [name, setName] = useState('');
   const [playOpen, setPlayOpen] = useState(false);
   const [collaborateOpen, setCollaborateOpen] = useState(false);
@@ -202,6 +203,15 @@ export function StartScreen({ onStart, onQuickGame, challengeData, universities,
             >
               <History className="h-4 w-4" />
               Mi historial
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenGames()}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-rose-200 bg-rose-50 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-[0.98]"
+            >
+              <Swords className="h-4 w-4" />
+              Juegos
             </button>
 
             <button
