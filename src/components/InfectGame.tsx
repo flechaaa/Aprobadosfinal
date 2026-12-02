@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Dices, HeartPulse, Pill, RotateCcw, Stethoscope } from 'lucide-react';
+import diceStyles from './InfectDice.module.css';
 
 type MedicalClass = 'A' | 'V' | 'M' | 'H' | 'O';
 type HeroEffect = 'draw' | 'boost3' | 'boost1';
@@ -235,13 +236,32 @@ function PathogenIllustration({ kind, label }: { kind: PathogenArtKind; label: s
   );
 }
 
+const DICE_PIPS: Record<number, number[]> = {
+  1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
+};
+
+const DICE_ROTATIONS: Record<number, string> = {
+  1: 'rotateX(0deg) rotateY(0deg)', 2: 'rotateY(-90deg)', 3: 'rotateX(-90deg)',
+  4: 'rotateX(90deg)', 5: 'rotateY(90deg)', 6: 'rotateY(180deg)',
+};
+
 function DiceModal({ roll, hand, applied, onApply, onResolve }: {
   roll: DiceRoll;
   hand: HandCard[];
   applied: RollModifier[];
-  onApply: (card: Extract<HandCard, { type: 'modifier' }>) => void;
+  onApply: (card: Extract<HandCard, { type: 'modifier' }>, direction: 1 | -1) => void;
   onResolve: () => void;
 }) {
+  const [rolling, setRolling] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setRolling(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRolling(false), 1350);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const total = roll.dice[0] + roll.dice[1] + roll.modifiers.reduce((sum, item) => sum + item.value, 0) + applied.reduce((sum, item) => sum + item.value, 0);
   const infected = roll.infectionAt !== undefined && total <= roll.infectionAt;
   const result = total >= roll.target ? roll.successText : infected ? roll.infectionText ?? 'Fallo crítico' : roll.missText;
@@ -249,30 +269,63 @@ function DiceModal({ roll, hand, applied, onApply, onResolve }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4">
-      <section aria-label="Resolución de dados" aria-modal="true" role="dialog" className="w-full max-w-xl border border-white/15 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
-        <div className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-200"><Dices className="h-5 w-5" />{roll.title}</div>
-        <div className="mt-5 flex justify-center gap-5" aria-label={`Dados: ${roll.dice[0]} y ${roll.dice[1]}`}>
-          {roll.dice.map((die, index) => <div key={index} className="grid h-16 w-16 place-items-center border-2 border-slate-300 bg-white text-4xl font-black text-slate-900 shadow-lg">{die}</div>)}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-lg font-bold" aria-live="polite">
-          <span>{roll.dice[0]}</span><span>+</span><span>{roll.dice[1]}</span>
-          {[...roll.modifiers, ...applied].map((item, index) => <span key={`${item.label}-${index}`} className="inline-flex items-center gap-1"><span>{item.value < 0 ? '−' : '+'} {Math.abs(item.value)}</span><small className="text-xs font-medium text-slate-300">{item.label}</small></span>)}
-          <span>= <b className="text-2xl text-white">{total}</b></span><span className="text-sm font-medium text-slate-300">vs {roll.target}+</span>
-        </div>
-        <div className="mt-4 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-300">¿Aplicar modificador de tu mano?</p>
-          {hand.some((card) => card.type === 'modifier') ? (
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {hand.filter((card): card is Extract<HandCard, { type: 'modifier' }> => card.type === 'modifier').map((card) => (
-                <button key={card.id} type="button" onClick={() => onApply(card)} className="border border-lime-300/50 bg-lime-300/10 px-3 py-2 text-left text-sm font-semibold text-lime-100 transition hover:bg-lime-300/20">
-                  {card.modifier.name} ({card.modifier.value > 0 ? '+' : ''}{card.modifier.value})<span className="block text-xs font-normal text-lime-100/70">{card.modifier.description}</span>
-                </button>
-              ))}
+      <section aria-label="Resolución de 2d6" aria-modal="true" role="dialog" className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-white/15 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
+        <div className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-200"><Dices className="h-5 w-5" /><span>2d6</span><span className="text-slate-400">·</span>{roll.title}</div>
+        <div className={diceStyles.diceStage} aria-label={`2d6: ${roll.dice[0]} y ${roll.dice[1]}`} aria-busy={rolling}>
+          {roll.dice.map((die, index) => <div key={index} className={`${diceStyles.dieWrap} ${rolling ? '' : diceStyles.still}`} style={{ animationDelay: `${index * 80}ms` }}>
+            <div className={diceStyles.cube} style={{ transform: DICE_ROTATIONS[die] }}>
+              {[1, 2, 3, 4, 5, 6].map((face) => <div key={face} className={`${diceStyles.face} ${diceStyles[`face${face}`]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, pip) => <span key={pip} className={DICE_PIPS[face].includes(pip) ? diceStyles.pip : ''} />)}</div>)}
             </div>
-          ) : <p className="mt-2 text-sm text-slate-400">No tenés modificadores en la mano.</p>}
+          </div>)}
         </div>
-        <p className={`mt-5 text-center text-2xl font-black ${resultStyle}`} aria-live="polite">{result}</p>
-        <button type="button" onClick={onResolve} className="mt-5 w-full bg-white px-4 py-3 font-bold text-slate-950 transition hover:bg-emerald-100">Resolver tirada</button>
+        {rolling ? <p className="mt-3 text-center text-sm font-semibold text-slate-300" role="status">Lanzando 2d6…</p> : <>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-lg font-bold" aria-live="polite">
+            <span>{roll.dice[0]}</span><span>+</span><span>{roll.dice[1]}</span>
+            {[...roll.modifiers, ...applied].map((item, index) => <span key={`${item.label}-${index}`} className="inline-flex items-center gap-1"><span>{item.value < 0 ? '−' : '+'} {Math.abs(item.value)}</span><small className="text-xs font-medium text-slate-300">{item.label}</small></span>)}
+            <span>= <b className="text-2xl text-white">{total}</b></span><span className="text-sm font-medium text-slate-300">vs {roll.target}+</span>
+          </div>
+          <div className="mt-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-300">¿Aplicar modificador de tu mano?</p>
+            {hand.some((card) => card.type === 'modifier') ? (
+              <div className="mt-3 grid gap-2">
+                {hand.filter((card): card is Extract<HandCard, { type: 'modifier' }> => card.type === 'modifier').map((card) => (
+                  <div key={card.id} className="flex flex-wrap items-center justify-between gap-2 border border-lime-300/30 bg-lime-300/5 px-3 py-2 text-left">
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-lime-100">{card.modifier.name}<small className="block text-xs font-normal text-lime-100/70">{card.modifier.description}</small></span>
+                    <span className="flex shrink-0 gap-2">
+                      <button type="button" onClick={() => onApply(card, 1)} aria-label={`Sumar ${Math.abs(card.modifier.value)} con ${card.modifier.name}`} className="border border-emerald-300/50 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-300/15">+{Math.abs(card.modifier.value)}</button>
+                      <button type="button" onClick={() => onApply(card, -1)} aria-label={`Restar ${Math.abs(card.modifier.value)} con ${card.modifier.name}`} className="border border-rose-300/50 px-3 py-2 text-xs font-bold text-rose-200 transition hover:bg-rose-300/15">−{Math.abs(card.modifier.value)}</button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="mt-2 text-sm text-slate-400">No tenés modificadores en la mano.</p>}
+          </div>
+          <p className={`mt-5 text-center text-2xl font-black ${resultStyle}`} aria-live="polite">{result}</p>
+          <button type="button" onClick={onResolve} className="mt-5 w-full bg-white px-4 py-3 font-bold text-slate-950 transition hover:bg-emerald-100">Resolver tirada</button>
+        </>}
+      </section>
+    </div>
+  );
+}
+
+function ClinicalQuizModal({ quiz, onSelect, onRoll }: {
+  quiz: QuizState;
+  onSelect: (index: number) => void;
+  onRoll: () => void;
+}) {
+  const isCorrect = quiz.selected === quiz.question.answer;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+      <section aria-labelledby="clinical-quiz-title" aria-modal="true" role="dialog" className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-amber-300/40 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-200">Quiz clínico · {quiz.action.type === 'attack' ? 'Antes del ataque' : 'Antes de la habilidad'}</p>
+        <h2 id="clinical-quiz-title" className="mt-2 text-lg font-bold">{quiz.question.question}</h2>
+        <div className="mt-4 grid gap-2">
+          {quiz.question.options.map((option, index) => <button key={option} type="button" disabled={quiz.selected !== null} aria-pressed={quiz.selected === index} onClick={() => onSelect(index)} className={`border px-3 py-3 text-left text-sm transition disabled:cursor-default ${quiz.selected === index ? isCorrect ? 'border-emerald-300 bg-emerald-300/15 text-emerald-100' : 'border-rose-300 bg-rose-300/15 text-rose-100' : 'border-white/15 bg-slate-950/40 text-slate-200 hover:bg-white/10'}`}>{option}</button>)}
+        </div>
+        {quiz.selected !== null && <div className="mt-4" aria-live="polite">
+          <p className="text-sm text-slate-200">{isCorrect ? <><b className="text-emerald-300">Bono Diagnóstico +2.</b> {quiz.question.explanation}</> : <><b className="text-rose-300">Error diagnóstico −1.</b> {quiz.question.explanation}</>}</p>
+          <button type="button" onClick={onRoll} className="mt-4 w-full bg-amber-300 px-4 py-3 font-bold text-slate-950 transition hover:bg-amber-200">Tirar 2d6</button>
+        </div>}
       </section>
     </div>
   );
@@ -353,9 +406,10 @@ export function InfectGame({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const applyModifier = (card: Extract<HandCard, { type: 'modifier' }>) => {
+  const applyModifier = (card: Extract<HandCard, { type: 'modifier' }>, direction: 1 | -1) => {
+    const value = Math.abs(card.modifier.value) * direction;
     setGame((current) => ({ ...current, hand: current.hand.filter((item) => item.id !== card.id) }));
-    setAppliedModifiers((current) => [...current, { label: card.modifier.name, value: card.modifier.value }]);
+    setAppliedModifiers((current) => [...current, { label: `${card.modifier.name} (${value > 0 ? '+' : ''}${value})`, value }]);
   };
 
   const resolveRoll = () => {
@@ -429,13 +483,6 @@ export function InfectGame({ onBack }: { onBack: () => void }) {
 
           {game.finished && <section className="border border-emerald-300/30 bg-emerald-300/10 p-4 text-center" aria-live="polite"><h2 className="text-xl font-black text-emerald-200">¡Guardia ganada!</h2><p className="mt-1 text-sm text-slate-200">El equipo erradicó tres patógenos.</p></section>}
 
-          {quiz && <section className="border border-amber-300/40 bg-amber-300/10 p-4" aria-labelledby="clinical-quiz-title">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-200">Quiz clínico · {quiz.action.type === 'attack' ? 'Antes del ataque' : 'Antes de la habilidad'}</p>
-            <h2 id="clinical-quiz-title" className="mt-2 text-base font-bold text-white">{quiz.question.question}</h2>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">{quiz.question.options.map((option, index) => <button key={option} type="button" disabled={quiz.selected !== null} onClick={() => setQuiz((current) => current ? { ...current, selected: index } : current)} className={`border px-3 py-2 text-left text-sm transition disabled:cursor-default ${quiz.selected === index ? index === quiz.question.answer ? 'border-emerald-300 bg-emerald-300/15 text-emerald-100' : 'border-rose-300 bg-rose-300/15 text-rose-100' : 'border-white/15 bg-slate-950/40 text-slate-200 hover:bg-white/10'}`}>{option}</button>)}</div>
-            {quiz.selected !== null && <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-200" aria-live="polite">{quiz.selected === quiz.question.answer ? <><b className="text-emerald-300">Bono Diagnóstico +2.</b> {quiz.question.explanation}</> : <><b className="text-rose-300">Error diagnóstico −1.</b> {quiz.question.explanation}</>}</p><button type="button" onClick={startRoll} className="shrink-0 bg-amber-300 px-4 py-2 font-bold text-slate-950 hover:bg-amber-200">Tirar 2d6</button></div>}
-          </section>}
-
           <section aria-labelledby="pathogens-title">
             <div className="mb-2 flex items-center justify-between gap-3"><h2 id="pathogens-title" className="text-sm font-black uppercase tracking-wider text-rose-200">Patógenos activos</h2><span className="text-xs text-slate-400">Ataque: 2 PA</span></div>
             <div className="flex flex-row items-stretch justify-start gap-3 overflow-x-auto pb-2 md:justify-center">
@@ -481,6 +528,7 @@ export function InfectGame({ onBack }: { onBack: () => void }) {
           <aside className="border-t border-white/10 pt-3" aria-label="Registro de la guardia"><p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">Registro</p><div className="space-y-1">{game.log.map((entry, index) => <p key={`${entry}-${index}`} className="text-xs text-slate-400">{entry}</p>)}</div></aside>
         </div>
       </div>
+      {quiz && <ClinicalQuizModal quiz={quiz} onSelect={(index) => setQuiz((current) => current ? { ...current, selected: index } : current)} onRoll={startRoll} />}
       {roll && <DiceModal roll={roll} hand={game.hand} applied={appliedModifiers} onApply={applyModifier} onResolve={resolveRoll} />}
     </div>
   );
