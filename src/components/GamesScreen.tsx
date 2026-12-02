@@ -12,22 +12,8 @@ export function GamesScreen({ onBack }: GamesScreenProps) {
   if (infectSelected) {
     return (
       <main className="flex h-screen min-h-[420px] flex-col overflow-hidden bg-slate-950">
-        <header className="flex shrink-0 items-center gap-4 border-b border-white/10 bg-slate-900 px-4 py-3 text-white">
-          <button
-            type="button"
-            onClick={() => setInfectSelected(false)}
-            aria-label="Volver a Juegos"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white transition hover:bg-white/10"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-300">Juegos</p>
-            <h1 className="text-lg font-bold">Infect</h1>
-          </div>
-        </header>
         <div className="min-h-0 w-full flex-1">
-          <InfectGame />
+          <InfectGame onBack={() => setInfectSelected(false)} />
         </div>
       </main>
     );

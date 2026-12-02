@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Dices, HeartPulse, Pill, RotateCcw, Stethoscope } from 'lucide-react';
+import { ArrowLeft, Dices, HeartPulse, Pill, RotateCcw, Stethoscope } from 'lucide-react';
 
 type MedicalClass = 'A' | 'V' | 'M' | 'H' | 'O';
 type HeroEffect = 'draw' | 'boost3' | 'boost1';
-type MicrobeKind = 'bacteria' | 'virus' | 'yeast' | 'mold';
+type PathogenArtKind = 'pneumococcus' | 'cDifficile' | 'measles' | 'varicella' | 'meningococcus' | 'cryptococcus' | 'cmv' | 'junin' | 'botulinum' | 'mucor';
 
 interface Hero {
   name: string;
@@ -16,7 +16,7 @@ interface Hero {
 interface Pathogen {
   name: string;
   medicalClass: MedicalClass;
-  microbe: MicrobeKind;
+  illustration: PathogenArtKind;
   target: number;
   infectionAt: number;
   requirement: string;
@@ -93,29 +93,29 @@ const MEDICAL_CLASSES: Record<MedicalClass, string> = {
 };
 
 const HEROES: Hero[] = [
-  { name: 'Dra. Penicilina', medicalClass: 'A', target: 7, effect: 'boost3', effectText: '+3 al próximo ataque' },
-  { name: 'Dr. Ribosoma', medicalClass: 'A', target: 8, effect: 'draw', effectText: 'Roba 1 carta' },
-  { name: 'Vacunadora Conjugada', medicalClass: 'V', target: 6, effect: 'draw', effectText: 'Roba 1 carta' },
-  { name: 'Enfermero Atenuado', medicalClass: 'V', target: 8, effect: 'boost1', effectText: '+1 al próximo ataque' },
-  { name: 'Neuróloga Meninges', medicalClass: 'M', target: 7, effect: 'boost3', effectText: '+3 al próximo ataque' },
-  { name: 'Dr. LCR', medicalClass: 'M', target: 9, effect: 'boost1', effectText: '+1 al próximo ataque' },
-  { name: 'Infectólogo TARV', medicalClass: 'H', target: 8, effect: 'boost1', effectText: '+1 al próximo ataque' },
-  { name: 'Dra. CD4', medicalClass: 'H', target: 7, effect: 'draw', effectText: 'Roba 1 carta' },
-  { name: 'Epidemióloga Pampa', medicalClass: 'O', target: 6, effect: 'boost3', effectText: '+3 al próximo ataque' },
-  { name: 'Dr. Bromatología', medicalClass: 'O', target: 8, effect: 'draw', effectText: 'Roba 1 carta' },
+  { name: 'Dra. infectóloga (antibióticos)', medicalClass: 'A', target: 7, effect: 'boost3', effectText: '+3 al próximo ataque' },
+  { name: 'Dr. microbiólogo clínico', medicalClass: 'A', target: 8, effect: 'draw', effectText: 'Roba 1 carta' },
+  { name: 'Dra. infectóloga (vacunología)', medicalClass: 'V', target: 6, effect: 'draw', effectText: 'Roba 1 carta' },
+  { name: 'Dr. inmunólogo (vacunas)', medicalClass: 'V', target: 8, effect: 'boost1', effectText: '+1 al próximo ataque' },
+  { name: 'Dra. neuróloga', medicalClass: 'M', target: 7, effect: 'boost3', effectText: '+3 al próximo ataque' },
+  { name: 'Dr. neurólogo (meningitis)', medicalClass: 'M', target: 9, effect: 'boost1', effectText: '+1 al próximo ataque' },
+  { name: 'Dr. infectólogo (HIV)', medicalClass: 'H', target: 8, effect: 'boost1', effectText: '+1 al próximo ataque' },
+  { name: 'Dra. infectóloga (HIV)', medicalClass: 'H', target: 7, effect: 'draw', effectText: 'Roba 1 carta' },
+  { name: 'Dra. epidemióloga', medicalClass: 'O', target: 6, effect: 'boost3', effectText: '+3 al próximo ataque' },
+  { name: 'Dr. infectólogo (zoonosis)', medicalClass: 'O', target: 8, effect: 'draw', effectText: 'Roba 1 carta' },
 ];
 
 const PATHOGENS: Pathogen[] = [
-  { name: 'Neumococo resistente', medicalClass: 'A', microbe: 'bacteria', target: 10, infectionAt: 8, requirement: 'Equipo antibiótico', effect: 'Diplococo Gram positivo; ceftriaxona + vancomicina en meningitis.' },
-  { name: 'C. difficile', medicalClass: 'A', microbe: 'bacteria', target: 9, infectionAt: 7, requirement: 'Antibiograma', effect: 'Toxinas A/B; vancomicina oral o fidaxomicina.' },
-  { name: 'Sarampión', medicalClass: 'V', microbe: 'virus', target: 10, infectionAt: 8, requirement: 'Inmunidad específica', effect: 'Manchas de Koplik y exantema cefalocaudal.' },
-  { name: 'Varicela', medicalClass: 'V', microbe: 'virus', target: 8, infectionAt: 6, requirement: 'Vacunación', effect: 'Lesiones en distintos estadios evolutivos.' },
-  { name: 'Meningococo', medicalClass: 'M', microbe: 'bacteria', target: 11, infectionAt: 9, requirement: 'Control de meningitis', effect: 'Diplococo Gram negativo; profilaxis a contactos estrechos.' },
-  { name: 'Criptococo', medicalClass: 'H', microbe: 'yeast', target: 12, infectionAt: 10, requirement: 'Inmunidad celular', effect: 'En HIV avanzado: antígeno criptocócico y presión de apertura alta.' },
-  { name: 'CMV en HIV', medicalClass: 'H', microbe: 'virus', target: 11, infectionAt: 9, requirement: 'Control de CD4', effect: 'Con CD4 <50 puede causar retinitis; fondo de ojo urgente.' },
-  { name: 'Fiebre hemorrágica Junín', medicalClass: 'O', microbe: 'virus', target: 12, infectionAt: 10, requirement: 'Vigilancia epidemiológica', effect: 'El plasma inmune es más útil durante los primeros 8 días.' },
-  { name: 'Botulismo', medicalClass: 'O', microbe: 'bacteria', target: 10, infectionAt: 8, requirement: 'Toxina y exposición', effect: 'Parálisis flácida descendente; evitar aminoglucósidos.' },
-  { name: 'Mucormicosis', medicalClass: 'O', microbe: 'mold', target: 11, infectionAt: 9, requirement: 'Control metabólico', effect: 'Cetoacidosis y escara negra: desbridamiento + anfotericina liposomal.' },
+  { name: 'Neumococo resistente', medicalClass: 'A', illustration: 'pneumococcus', target: 10, infectionAt: 8, requirement: 'Equipo antibiótico', effect: 'Diplococo Gram positivo; ceftriaxona + vancomicina en meningitis.' },
+  { name: 'C. difficile', medicalClass: 'A', illustration: 'cDifficile', target: 9, infectionAt: 7, requirement: 'Antibiograma', effect: 'Toxinas A/B; vancomicina oral o fidaxomicina.' },
+  { name: 'Sarampión', medicalClass: 'V', illustration: 'measles', target: 10, infectionAt: 8, requirement: 'Inmunidad específica', effect: 'Manchas de Koplik y exantema cefalocaudal.' },
+  { name: 'Varicela', medicalClass: 'V', illustration: 'varicella', target: 8, infectionAt: 6, requirement: 'Vacunación', effect: 'Lesiones en distintos estadios evolutivos.' },
+  { name: 'Meningococo', medicalClass: 'M', illustration: 'meningococcus', target: 11, infectionAt: 9, requirement: 'Control de meningitis', effect: 'Diplococo Gram negativo; profilaxis a contactos estrechos.' },
+  { name: 'Criptococo', medicalClass: 'H', illustration: 'cryptococcus', target: 12, infectionAt: 10, requirement: 'Inmunidad celular', effect: 'En HIV avanzado: antígeno criptocócico y presión de apertura alta.' },
+  { name: 'CMV en HIV', medicalClass: 'H', illustration: 'cmv', target: 11, infectionAt: 9, requirement: 'Control de CD4', effect: 'Con CD4 <50 puede causar retinitis; fondo de ojo urgente.' },
+  { name: 'Fiebre hemorrágica Junín', medicalClass: 'O', illustration: 'junin', target: 12, infectionAt: 10, requirement: 'Vigilancia epidemiológica', effect: 'El plasma inmune es más útil durante los primeros 8 días.' },
+  { name: 'Botulismo', medicalClass: 'O', illustration: 'botulinum', target: 10, infectionAt: 8, requirement: 'Toxina y exposición', effect: 'Parálisis flácida descendente; evitar aminoglucósidos.' },
+  { name: 'Mucormicosis', medicalClass: 'O', illustration: 'mucor', target: 11, infectionAt: 9, requirement: 'Control metabólico', effect: 'Cetoacidosis y escara negra: desbridamiento + anfotericina liposomal.' },
 ];
 
 const MODIFIERS: Modifier[] = [
@@ -172,36 +172,64 @@ function rollDie(): number {
   return Math.floor(Math.random() * 6) + 1;
 }
 
-function MicrobeIllustration({ kind, label }: { kind: MicrobeKind; label: string }) {
+const PATHOGEN_ART_DESCRIPTIONS: Record<PathogenArtKind, string> = {
+  pneumococcus: 'Diplococos lanceolados encapsulados', cDifficile: 'Bacilo esporulado con flagelos',
+  measles: 'Virus envuelto con nucleocápside helicoidal', varicella: 'Herpesvirus con cápside icosaédrica',
+  meningococcus: 'Diplococos arriñonados con cápsula', cryptococcus: 'Levadura encapsulada en gemación',
+  cmv: 'Herpesvirus con tegumento denso', junin: 'Arenavirus con genoma segmentado',
+  botulinum: 'Bacilo con espora terminal', mucor: 'Hifas anchas con esporangio',
+};
+
+function PathogenIllustration({ kind, label }: { kind: PathogenArtKind; label: string }) {
   return (
     <svg role="img" aria-label={`Ilustración de ${label}`} viewBox="0 0 160 110" className="h-24 w-full text-current" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      {kind === 'virus' && <g>
-        <circle cx="80" cy="55" r="26" fill="currentColor" fillOpacity=".12" />
-        <circle cx="80" cy="55" r="19" strokeDasharray="2 5" />
-        {Array.from({ length: 12 }, (_, index) => {
-          const angle = index * Math.PI / 6;
-          const x1 = 80 + Math.cos(angle) * 26;
-          const y1 = 55 + Math.sin(angle) * 26;
-          const x2 = 80 + Math.cos(angle) * 36;
-          const y2 = 55 + Math.sin(angle) * 36;
-          return <g key={index}><path d={`M${x1} ${y1}L${x2} ${y2}`} /><circle cx={x2} cy={y2} r="3" fill="currentColor" /></g>;
-        })}
-        <circle cx="74" cy="50" r="3" fill="currentColor" /><circle cx="87" cy="60" r="4" fill="currentColor" />
+      {kind === 'pneumococcus' && <g>
+        <path d="M37 55c9-17 20-20 31-8l8 8-8 8c-11 12-22 9-31-8Zm40 0c9-17 20-20 31-8l8 8-8 8c-11 12-22 9-31-8Z" fill="currentColor" fillOpacity=".14" />
+        <path d="M31 55c10-25 34-32 58 0-24 32-48 25-58 0Z" strokeDasharray="2 4" /><path d="m59 48-4 7 4 7m40-14-4 7 4 7" />
       </g>}
-      {kind === 'bacteria' && <g>
-        <g transform="translate(80 55) rotate(-18)"><rect x="-43" y="-21" width="86" height="42" rx="21" fill="currentColor" fillOpacity=".12" /><path d="M-20 -17v34M10 -17v34" /><circle cx="-31" cy="-7" r="2" fill="currentColor" /><circle cx="28" cy="8" r="2" fill="currentColor" /></g>
-        {[-1, 0, 1].map((offset) => <path key={offset} d={`M${42 + offset * 3} ${51 + offset * 10}q-13 -8 -18 2`} />)}
-        {[-1, 0, 1].map((offset) => <path key={offset} d={`M${118 + offset * 3} ${51 + offset * 10}q13 -8 18 2`} />)}
+      {kind === 'cDifficile' && <g>
+        <g transform="translate(80 55) rotate(-12)"><rect x="-43" y="-19" width="86" height="38" rx="19" fill="currentColor" fillOpacity=".12" /><ellipse cx="13" cy="0" rx="12" ry="8" /><ellipse cx="13" cy="0" rx="6" ry="4" /></g>
+        {Array.from({ length: 8 }, (_, index) => { const side = index % 2 ? 1 : -1; const offset = Math.floor(index / 2) * 9 - 13; return <path key={index} d={`M${80 + offset} ${side * 18}q${offset < 0 ? -9 : 9} ${side * 12} ${offset < 0 ? -15 : 15} ${side * 14}`} />; })}
       </g>}
-      {kind === 'yeast' && <g>
+      {kind === 'measles' && <g>
+        <circle cx="80" cy="55" r="33" fill="currentColor" fillOpacity=".1" />
+        {Array.from({ length: 10 }, (_, index) => { const angle = index * Math.PI / 5; const x1 = 80 + Math.cos(angle) * 33; const y1 = 55 + Math.sin(angle) * 33; const x2 = 80 + Math.cos(angle) * 41; const y2 = 55 + Math.sin(angle) * 41; return <g key={index}><path d={`M${x1} ${y1}L${x2} ${y2}`} /><circle cx={x2} cy={y2} r="2.5" fill="currentColor" /></g>; })}
+        <circle cx="80" cy="55" r="23" strokeDasharray="2 4" /><path d="M62 50c8-13 18 13 27 0s17 13 9 20-16-13-25 0-18-13-11-20Z" />
+      </g>}
+      {kind === 'varicella' && <g>
+        <circle cx="80" cy="55" r="37" fill="currentColor" fillOpacity=".08" /><circle cx="80" cy="55" r="31" />
+        <path d="M80 34l18 10v22L80 76 62 66V44l18-10Z" fill="currentColor" fillOpacity=".18" /><path d="M80 34v42M62 44l36 22M98 44 62 66M62 44l18 11 18-11M62 66l18-11 18 11" />
+        {[[80, 34], [98, 44], [98, 66], [80, 76], [62, 66], [62, 44]].map(([cx, cy], index) => <circle key={index} cx={cx} cy={cy} r="2" fill="currentColor" />)}
+      </g>}
+      {kind === 'meningococcus' && <g>
+        <circle cx="80" cy="55" r="37" strokeDasharray="2 5" />
+        <path d="M45 55c0-12 9-21 20-21 7 0 12 6 15 13-4 13-12 20-22 20-8 0-13-5-13-12Zm70 0c0 12-9 21-20 21-7 0-12-6-15-13 4-13 12-20 22-20 8 0 13 5 13 12Z" fill="currentColor" fillOpacity=".16" />
+        <path d="M68 43q7 12 0 24m24-24q-7 12 0 24" />
+      </g>}
+      {kind === 'cryptococcus' && <g>
         <circle cx="72" cy="59" r="24" fill="currentColor" fillOpacity=".12" /><circle cx="72" cy="59" r="30" strokeDasharray="2 4" />
         <path d="M91 46c5-10 17-11 21-4s-1 16-10 19" fill="currentColor" fillOpacity=".12" /><circle cx="105" cy="50" r="9" />
         <circle cx="63" cy="52" r="3" fill="currentColor" /><circle cx="79" cy="66" r="4" fill="currentColor" />
       </g>}
-      {kind === 'mold' && <g>
-        <path d="M80 91V53M80 71L57 49M80 64L103 40M80 82L106 65M80 58L66 34" />
-        <path d="M66 34c-8-10 3-17 10-10 4-11 17-6 14 4 11-2 14 11 4 15M103 40c-8-10 3-17 10-10 4-11 17-6 14 4 11-2 14 11 4 15M57 49c-8-10 3-17 10-10 4-11 17-6 14 4 11-2 14 11 4 15" fill="currentColor" fillOpacity=".15" />
-        <path d="M61 91h38" /><circle cx="55" cy="86" r="3" fill="currentColor" /><circle cx="104" cy="88" r="3" fill="currentColor" />
+      {kind === 'cmv' && <g>
+        <circle cx="80" cy="55" r="39" fill="currentColor" fillOpacity=".08" /><circle cx="80" cy="55" r="34" />
+        {Array.from({ length: 16 }, (_, index) => { const angle = index * Math.PI / 8; return <circle key={index} cx={80 + Math.cos(angle) * 29} cy={55 + Math.sin(angle) * 29} r="1.7" fill="currentColor" />; })}
+        <path d="M80 34l18 10v22L80 76 62 66V44l18-10Z" fill="currentColor" fillOpacity=".2" /><path d="M80 34v42M62 44l36 22M98 44 62 66" />
+      </g>}
+      {kind === 'junin' && <g>
+        <circle cx="80" cy="55" r="32" fill="currentColor" fillOpacity=".1" />
+        {Array.from({ length: 12 }, (_, index) => { const angle = index * Math.PI / 6; const x1 = 80 + Math.cos(angle) * 32; const y1 = 55 + Math.sin(angle) * 32; const x2 = 80 + Math.cos(angle) * 39; const y2 = 55 + Math.sin(angle) * 39; return <g key={index}><path d={`M${x1} ${y1}L${x2} ${y2}`} /><path d={`M${x2 - 2} ${y2 - 2}l4 4m0-4-4 4`} /></g>; })}
+        <path d="M60 48c8-13 13 13 21 0s14 13 21 0M61 63c7-11 13 11 20 0s13 11 19 0" />
+        {[[71, 56], [88, 42], [91, 68], [69, 72], [80, 53]].map(([cx, cy], index) => <circle key={index} cx={cx} cy={cy} r="1.8" fill="currentColor" />)}
+      </g>}
+      {kind === 'botulinum' && <g>
+        <g transform="translate(80 55) rotate(-12)"><rect x="-46" y="-18" width="92" height="36" rx="18" fill="currentColor" fillOpacity=".12" /><ellipse cx="28" cy="0" rx="12" ry="16" fill="currentColor" fillOpacity=".2" /><ellipse cx="28" cy="0" rx="6" ry="10" /></g>
+        {[-1, 0, 1].map((offset) => <path key={offset} d={`M${40 + offset * 3} ${50 + offset * 9}q-12 -9 -18 1`} />)}{[-1, 0, 1].map((offset) => <path key={offset} d={`M${120 + offset * 3} ${50 + offset * 9}q12 -9 18 1`} />)}
+      </g>}
+      {kind === 'mucor' && <g>
+        <path d="M80 91V52M80 72L55 52M80 68L105 48M80 82L109 70M55 52V42M105 48V38M109 70V60" />
+        <circle cx="55" cy="36" r="11" fill="currentColor" fillOpacity=".18" /><circle cx="105" cy="32" r="11" fill="currentColor" fillOpacity=".18" /><circle cx="109" cy="54" r="11" fill="currentColor" fillOpacity=".18" />
+        {Array.from({ length: 7 }, (_, index) => <circle key={index} cx={50 + (index % 4) * 4} cy={32 + Math.floor(index / 4) * 5} r="1" fill="currentColor" />)}<path d="M57 91h46" />
       </g>}
     </svg>
   );
@@ -250,7 +278,7 @@ function DiceModal({ roll, hand, applied, onApply, onResolve }: {
   );
 }
 
-export function InfectGame() {
+export function InfectGame({ onBack }: { onBack: () => void }) {
   const [game, setGame] = useState<GameState>(createInitialGame);
   const [quiz, setQuiz] = useState<QuizState | null>(null);
   const [roll, setRoll] = useState<DiceRoll | null>(null);
@@ -390,9 +418,9 @@ export function InfectGame() {
           <g transform="translate(200 760) rotate(-10) scale(.9)">{Array.from({ length: 8 }, (_, index) => <circle key={index} cx={index * 12} cy={(Math.sin(index) * 5).toFixed(1)} r="5" />)}</g>
         </g>
       </svg>
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-slate-900 px-4 py-3">
-        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center border border-emerald-300/30 bg-emerald-300/10 text-emerald-200"><Stethoscope className="h-5 w-5" /></span><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Guardia de infectología</p><h1 className="text-lg font-black">INFECT</h1></div></div>
-        <button type="button" onClick={() => { setGame(createInitialGame()); setQuiz(null); setRoll(null); setAppliedModifiers([]); }} className="inline-flex items-center gap-2 border border-white/15 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10" aria-label="Reiniciar juego"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reiniciar</span></button>
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-slate-900 px-4 py-2">
+        <button type="button" onClick={onBack} className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-slate-200 transition hover:bg-white/10" aria-label="Volver a Juegos" title="Volver a Juegos"><ArrowLeft className="h-5 w-5" /></button>
+        <button type="button" onClick={() => { setGame(createInitialGame()); setQuiz(null); setRoll(null); setAppliedModifiers([]); }} className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-slate-200 transition hover:bg-white/10" aria-label="Reiniciar juego" title="Reiniciar"><RotateCcw className="h-4 w-4" /></button>
       </header>
 
       <div className="relative z-10 min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
@@ -413,7 +441,7 @@ export function InfectGame() {
             <div className="flex flex-row items-stretch justify-start gap-3 overflow-x-auto pb-2 md:justify-center">
               {game.pathogens.map((pathogen, index) => <article key={`${pathogen.name}-${index}`} className={`flex min-h-[310px] w-[210px] shrink-0 flex-col border bg-slate-900/95 p-3 ${CLASS_COLORS[pathogen.medicalClass]}`}>
                 <div className="flex items-start justify-between gap-2"><h3 className="font-bold leading-tight">{pathogen.name}</h3><span className="shrink-0 text-[10px] font-bold uppercase">{pathogen.medicalClass}</span></div>
-                <div className="mt-3 border border-white/10 bg-black/20 p-2 text-rose-200"><MicrobeIllustration kind={pathogen.microbe} label={pathogen.name} /></div>
+                <figure className="mt-3 border border-white/10 bg-black/20 p-2 text-rose-200"><PathogenIllustration kind={pathogen.illustration} label={pathogen.name} /><figcaption className="mt-1 text-center text-[10px] leading-tight text-slate-400">{PATHOGEN_ART_DESCRIPTIONS[pathogen.illustration]}</figcaption></figure>
                 <p className="mt-2 text-xs text-slate-300">Requisito: {pathogen.requirement}</p><p className="mt-1 text-xs text-slate-300">Objetivo: <b className="text-white">{pathogen.target}+</b> · infección con {pathogen.infectionAt} o menos</p>
                 <p className="mt-2 text-xs leading-relaxed text-slate-400">{pathogen.effect}</p><button type="button" disabled={!canAct || game.actionPoints < 2} onClick={() => beginAttack(index)} className="mt-auto w-full border border-rose-300/50 px-3 py-2 text-xs font-bold text-rose-100 hover:bg-rose-300/10 disabled:cursor-not-allowed disabled:opacity-40">Atacar · 2 PA</button>
               </article>)}
