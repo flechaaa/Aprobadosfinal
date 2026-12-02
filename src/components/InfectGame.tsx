@@ -47,6 +47,8 @@ interface GameState {
   hand: HandCard[];
   party: HeroInPlay[];
   pathogens: Pathogen[];
+  quizDecks: Record<string, QuizQuestion[]>;
+  lastQuizByPathogen: Record<string, string>;
   actionPoints: number;
   turn: number;
   kills: number;
@@ -127,7 +129,7 @@ const MODIFIERS: Modifier[] = [
   { name: 'Biofilm Bacteriano', value: -3, description: 'Menor penetración' },
 ];
 
-const QUIZ_BY_PATHOGEN: Record<string, QuizQuestion> = {
+const BASE_QUIZ_BY_PATHOGEN: Record<string, QuizQuestion> = {
   'Neumococo resistente': { question: '¿Qué aspecto tiene Streptococcus pneumoniae en la tinción de Gram?', options: ['Diplococos Gram positivos lanceolados', 'Diplococos Gram negativos', 'Bacilos ácido-alcohol resistentes'], answer: 0, explanation: 'S. pneumoniae es un diplococo Gram positivo; en meningitis se cubre inicialmente con ceftriaxona y vancomicina.' },
   'C. difficile': { question: '¿Cuál es un tratamiento recomendado para infección por C. difficile?', options: ['Vancomicina oral o fidaxomicina', 'Clindamicina', 'Ceftriaxona intramuscular'], answer: 0, explanation: 'La vancomicina oral o fidaxomicina son opciones; la clindamicina es un factor de riesgo.' },
   Sarampión: { question: '¿Qué hallazgo clásico puede preceder al exantema del sarampión?', options: ['Manchas de Koplik', 'Escara negra palatina', 'Vesículas en distintos estadios'], answer: 0, explanation: 'Las manchas de Koplik en la mucosa yugal son características del sarampión.' },
@@ -139,6 +141,53 @@ const QUIZ_BY_PATHOGEN: Record<string, QuizQuestion> = {
   Botulismo: { question: '¿Qué conducta farmacológica se evita en el botulismo del lactante?', options: ['Aminoglucósidos', 'Inmunoglobulina antibotulínica', 'Soporte ventilatorio'], answer: 0, explanation: 'Los aminoglucósidos pueden agravar el bloqueo neuromuscular; se priorizan antitoxina y soporte.' },
   Mucormicosis: { question: '¿Cuál es el tratamiento inicial característico de mucormicosis rinocerebral?', options: ['Desbridamiento y anfotericina B liposomal', 'Voriconazol como monoterapia', 'Corticoides sistémicos'], answer: 0, explanation: 'Se requiere desbridamiento urgente, anfotericina B liposomal y control de la causa predisponente.' },
 };
+
+const EXTRA_QUIZZES_BY_PATHOGEN: Record<string, QuizQuestion[]> = {
+  'Neumococo resistente': [
+    { question: '¿Qué combinación se usa inicialmente ante una meningitis con sospecha de neumococo resistente?', options: ['Ceftriaxona más vancomicina', 'Amoxicilina oral sola', 'Metronidazol más gentamicina'], answer: 0, explanation: 'La combinación empírica cubre neumococos con sensibilidad reducida a cefalosporinas mientras se esperan cultivos y sensibilidad.' },
+    { question: '¿Qué rasgo microscópico orienta a Streptococcus pneumoniae?', options: ['Diplococos Gram positivos lanceolados', 'Cocos Gram negativos en racimos', 'Bacilos Gram positivos ramificados'], answer: 0, explanation: 'S. pneumoniae suele verse como diplococos Gram positivos lanceolados y puede presentar cápsula.' },
+  ],
+  'C. difficile': [
+    { question: '¿Qué antecedente aumenta especialmente el riesgo de infección por C. difficile?', options: ['Uso reciente de antibióticos', 'Vacunación antigripal', 'Tratamiento tópico con antifúngicos'], answer: 0, explanation: 'Los antibióticos alteran la microbiota intestinal y facilitan la proliferación de C. difficile.' },
+    { question: '¿Qué estrategia ayuda a reducir la transmisión de esporas de C. difficile en el hospital?', options: ['Higiene de manos con agua y jabón', 'Usar solo alcohol en gel', 'Suspender las precauciones de contacto al iniciar tratamiento'], answer: 0, explanation: 'Las esporas resisten el alcohol; se indican precauciones de contacto y lavado con agua y jabón.' },
+  ],
+  Sarampión: [
+    { question: '¿Cuál es la principal vía de transmisión del virus del sarampión?', options: ['Aerosoles y secreciones respiratorias', 'Agua contaminada', 'Contacto con heridas profundas'], answer: 0, explanation: 'El sarampión es altamente contagioso y se transmite por vía aérea mediante aerosoles respiratorios.' },
+    { question: '¿Qué tipo de vacuna previene el sarampión?', options: ['Virus vivo atenuado (triple viral)', 'Toxoide inactivado', 'Polisacárido capsular puro'], answer: 0, explanation: 'La vacuna triple viral contiene virus vivos atenuados de sarampión, rubéola y parotiditis.' },
+  ],
+  Varicela: [
+    { question: 'Tras la primoinfección por varicela-zóster, ¿dónde queda latente el virus?', options: ['Ganglios sensitivos', 'Hepatocitos', 'Neutrófilos circulantes'], answer: 0, explanation: 'El virus varicela-zóster permanece latente en ganglios sensitivos y puede reactivarse como herpes zóster.' },
+    { question: '¿Por qué se evita la aspirina en niños con varicela?', options: ['Por el riesgo de síndrome de Reye', 'Porque causa resistencia viral', 'Porque precipita nefrolitiasis'], answer: 0, explanation: 'La asociación entre salicilatos durante infecciones virales infantiles y síndrome de Reye motiva evitar aspirina.' },
+  ],
+  Meningococo: [
+    { question: '¿Qué medida se indica a los contactos estrechos de un caso de enfermedad meningocócica?', options: ['Quimioprofilaxis antibiótica', 'Antifúngicos durante un mes', 'Ninguna medida preventiva'], answer: 0, explanation: 'Los contactos estrechos requieren quimioprofilaxis precoz con un esquema apropiado para edad, embarazo y contexto local.' },
+    { question: '¿Qué hallazgo puede acompañar a una meningococcemia grave?', options: ['Exantema petequial o purpúrico', 'Vesículas en distintos estadios', 'Manchas de Koplik'], answer: 0, explanation: 'La infección meningocócica invasiva puede producir petequias y púrpura, junto con progresión rápida a sepsis.' },
+  ],
+  Criptococo: [
+    { question: '¿Qué estructura explica la cápsula visible de Cryptococcus en tinta china?', options: ['Una cápsula polisacárida', 'Una endospora terminal', 'Una pared con ácido micólico'], answer: 0, explanation: 'La cápsula polisacárida es un factor de virulencia y puede observarse como un halo alrededor de la levadura.' },
+    { question: '¿En qué grupo es más característica la meningitis criptocócica?', options: ['Personas con inmunosupresión celular avanzada', 'Personas sanas tras una otitis externa', 'Niños con infección por estreptococo del grupo A'], answer: 0, explanation: 'La criptococosis meníngea es una infección oportunista asociada especialmente a inmunosupresión celular avanzada.' },
+  ],
+  'CMV en HIV': [
+    { question: '¿Qué antiviral se utiliza habitualmente como tratamiento inicial de retinitis por CMV?', options: ['Ganciclovir o valganciclovir', 'Aciclovir tópico', 'Oseltamivir'], answer: 0, explanation: 'La retinitis por CMV requiere tratamiento sistémico con ganciclovir o valganciclovir, según el cuadro clínico.' },
+    { question: '¿Qué síntoma visual en una persona con HIV avanzado requiere evaluación urgente por posible retinitis por CMV?', options: ['Moscas volantes o pérdida de visión', 'Prurito palmar aislado', 'Dolor al tragar sin síntomas oculares'], answer: 0, explanation: 'La retinitis por CMV puede amenazar la visión; los síntomas visuales requieren evaluación oftalmológica urgente.' },
+  ],
+  'Fiebre hemorrágica Junín': [
+    { question: '¿Cuál es el agente etiológico de la fiebre hemorrágica argentina?', options: ['Virus Junín', 'Virus dengue', 'Virus de la varicela-zóster'], answer: 0, explanation: 'La fiebre hemorrágica argentina es causada por el virus Junín, un arenavirus endémico de la región pampeana.' },
+    { question: '¿Qué intervención específica se utiliza para prevenir fiebre hemorrágica argentina en población de zonas de riesgo?', options: ['Vacuna Candid #1', 'Vacuna triple viral', 'Inmunoglobulina antirrábica'], answer: 0, explanation: 'La vacuna Candid #1 se utiliza para prevenir fiebre hemorrágica argentina en población elegible de áreas de riesgo.' },
+  ],
+  Botulismo: [
+    { question: '¿Qué efecto produce la toxina botulínica en la unión neuromuscular?', options: ['Bloquea la liberación de acetilcolina', 'Aumenta la liberación de dopamina', 'Bloquea los receptores de histamina'], answer: 0, explanation: 'La toxina botulínica impide la liberación presináptica de acetilcolina y causa parálisis flácida descendente.' },
+    { question: '¿Qué patrón neurológico es característico del botulismo?', options: ['Parálisis flácida descendente con compromiso de pares craneales', 'Parálisis espástica ascendente con hiperreflexia', 'Temblor de reposo y rigidez'], answer: 0, explanation: 'El botulismo suele comenzar con pares craneales y progresa como parálisis flácida descendente.' },
+  ],
+  Mucormicosis: [
+    { question: '¿Qué contexto metabólico predispone especialmente a mucormicosis rinocerebral?', options: ['Cetoacidosis diabética', 'Hipotiroidismo subclínico', 'Hipercalcemia aislada'], answer: 0, explanation: 'La cetoacidosis diabética es un factor predisponente clásico para mucormicosis rinocerebral.' },
+    { question: '¿Qué hallazgo histológico orienta a infección por Mucorales?', options: ['Hifas anchas paucitabicadas con ramificación amplia', 'Levaduras encapsuladas con gemación estrecha', 'Hifas septadas con ramificación en ángulo agudo'], answer: 0, explanation: 'Mucorales se asocian a hifas anchas, paucitabicadas y con ramificación amplia; el tejido debe evaluarse en contexto clínico.' },
+  ],
+};
+
+const QUIZ_BY_PATHOGEN: Record<string, QuizQuestion[]> = Object.fromEntries(
+  PATHOGENS.map((pathogen) => [pathogen.name, [BASE_QUIZ_BY_PATHOGEN[pathogen.name], ...EXTRA_QUIZZES_BY_PATHOGEN[pathogen.name]]]),
+);
 
 const CLASS_COLORS: Record<MedicalClass, string> = {
   A: 'border-teal-300 text-teal-100', V: 'border-lime-300 text-lime-100', M: 'border-sky-300 text-sky-100', H: 'border-rose-300 text-rose-100', O: 'border-amber-300 text-amber-100',
@@ -164,6 +213,7 @@ function createInitialGame(): GameState {
   const pathogenDeck = shuffle(PATHOGENS);
   return {
     deck: deck.slice(5), pathogenDeck: pathogenDeck.slice(3), hand: deck.slice(0, 5), party: [], pathogens: pathogenDeck.slice(0, 3),
+    quizDecks: Object.fromEntries(Object.entries(QUIZ_BY_PATHOGEN).map(([name, questions]) => [name, shuffle(questions)])), lastQuizByPathogen: {},
     actionPoints: 3, turn: 1, kills: 0, boost: 0,
     log: ['La guardia comienza: reuní equipo, resolvé el quiz clínico y vencé 3 patógenos.'], finished: false,
   };
@@ -269,16 +319,16 @@ function DiceModal({ roll, hand, applied, onApply, onResolve }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4">
-      <section aria-label="Resolución de 2d6" aria-modal="true" role="dialog" className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-white/15 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
-        <div className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-200"><Dices className="h-5 w-5" /><span>2d6</span><span className="text-slate-400">·</span>{roll.title}</div>
-        <div className={diceStyles.diceStage} aria-label={`2d6: ${roll.dice[0]} y ${roll.dice[1]}`} aria-busy={rolling}>
+      <section aria-label="Resolución de dados" aria-modal="true" role="dialog" className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-white/15 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
+        <div className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-200"><Dices className="h-5 w-5" /><span>Dados</span><span className="text-slate-400">·</span>{roll.title}</div>
+        <div className={diceStyles.diceStage} aria-label={`Dados: ${roll.dice[0]} y ${roll.dice[1]}`} aria-busy={rolling}>
           {roll.dice.map((die, index) => <div key={index} className={`${diceStyles.dieWrap} ${rolling ? '' : diceStyles.still}`} style={{ animationDelay: `${index * 80}ms` }}>
             <div className={diceStyles.cube} style={{ transform: DICE_ROTATIONS[die] }}>
               {[1, 2, 3, 4, 5, 6].map((face) => <div key={face} className={`${diceStyles.face} ${diceStyles[`face${face}`]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, pip) => <span key={pip} className={DICE_PIPS[face].includes(pip) ? diceStyles.pip : ''} />)}</div>)}
             </div>
           </div>)}
         </div>
-        {rolling ? <p className="mt-3 text-center text-sm font-semibold text-slate-300" role="status">Lanzando 2d6…</p> : <>
+        {rolling ? <p className="mt-3 text-center text-sm font-semibold text-slate-300" role="status">Lanzando dados…</p> : <>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-lg font-bold" aria-live="polite">
             <span>{roll.dice[0]}</span><span>+</span><span>{roll.dice[1]}</span>
             {[...roll.modifiers, ...applied].map((item, index) => <span key={`${item.label}-${index}`} className="inline-flex items-center gap-1"><span>{item.value < 0 ? '−' : '+'} {Math.abs(item.value)}</span><small className="text-xs font-medium text-slate-300">{item.label}</small></span>)}
@@ -324,7 +374,7 @@ function ClinicalQuizModal({ quiz, onSelect, onRoll }: {
         </div>
         {quiz.selected !== null && <div className="mt-4" aria-live="polite">
           <p className="text-sm text-slate-200">{isCorrect ? <><b className="text-emerald-300">Bono Diagnóstico +2.</b> {quiz.question.explanation}</> : <><b className="text-rose-300">Error diagnóstico −1.</b> {quiz.question.explanation}</>}</p>
-          <button type="button" onClick={onRoll} className="mt-4 w-full bg-amber-300 px-4 py-3 font-bold text-slate-950 transition hover:bg-amber-200">Tirar 2d6</button>
+          <button type="button" onClick={onRoll} className="mt-4 w-full bg-amber-300 px-4 py-3 font-bold text-slate-950 transition hover:bg-amber-200">Tirar dados</button>
         </div>}
       </section>
     </div>
@@ -342,7 +392,23 @@ export function InfectGame({ onBack }: { onBack: () => void }) {
     return card ? { ...state, deck: remaining, hand: [...state.hand, card] } : state;
   };
 
-  const startQuiz = (action: PendingAction, pathogen: Pathogen) => setQuiz({ action, question: QUIZ_BY_PATHOGEN[pathogen.name], selected: null });
+  const startQuiz = (action: PendingAction, pathogen: Pathogen) => {
+    const remaining = game.quizDecks?.[pathogen.name] ?? [];
+    const bank = QUIZ_BY_PATHOGEN[pathogen.name] ?? [BASE_QUIZ_BY_PATHOGEN[pathogen.name]];
+    const queue = remaining.length ? [...remaining] : shuffle(bank);
+    const lastQuestion = game.lastQuizByPathogen?.[pathogen.name];
+    if (queue.length > 1 && queue[0].question === lastQuestion) {
+      const swapIndex = 1 + Math.floor(Math.random() * (queue.length - 1));
+      [queue[0], queue[swapIndex]] = [queue[swapIndex], queue[0]];
+    }
+    const [question, ...nextQueue] = queue;
+    setGame((current) => ({
+      ...current,
+      quizDecks: { ...current.quizDecks, [pathogen.name]: nextQueue },
+      lastQuizByPathogen: { ...current.lastQuizByPathogen, [pathogen.name]: question.question },
+    }));
+    setQuiz({ action, question, selected: null });
+  };
 
   const startRoll = () => {
     if (!quiz || quiz.selected === null) return;
@@ -503,7 +569,7 @@ export function InfectGame({ onBack }: { onBack: () => void }) {
               {game.party.map((member) => <article key={member.id} className={`flex min-h-[250px] w-[190px] shrink-0 flex-col border bg-slate-900 p-3 ${CLASS_COLORS[member.hero.medicalClass]}`}>
                 <div className="flex items-start justify-between gap-2"><div><h3 className="font-bold leading-tight">{member.hero.name}</h3><p className="mt-1 text-[10px] uppercase text-slate-400">{MEDICAL_CLASSES[member.hero.medicalClass]}</p></div><span className="text-xs font-bold text-slate-300">{member.hero.target}+</span></div>
                 <p className="mt-2 text-xs text-slate-300">Efecto: {member.hero.effectText}</p>{member.equipment && <span className="mt-2 inline-flex items-center gap-1 border border-emerald-300/30 bg-emerald-300/10 px-2 py-1 text-[10px] font-bold text-emerald-200"><Pill className="h-3 w-3" />{member.equipment}</span>}
-                <button type="button" disabled={!canAct || member.used} onClick={() => beginAbility(member)} className="mt-auto w-full border border-sky-300/40 px-3 py-2 text-xs font-bold text-sky-100 hover:bg-sky-300/10 disabled:cursor-not-allowed disabled:opacity-40">{member.used ? 'Habilidad usada' : 'Activar · quiz + 2d6'}</button>
+                <button type="button" disabled={!canAct || member.used} onClick={() => beginAbility(member)} className="mt-auto w-full border border-sky-300/40 px-3 py-2 text-xs font-bold text-sky-100 hover:bg-sky-300/10 disabled:cursor-not-allowed disabled:opacity-40">{member.used ? 'Habilidad usada' : 'Activar · quiz + dados'}</button>
               </article>)}
               {game.party.length === 0 && <p className="self-center py-4 text-sm text-slate-400">Bajá héroes desde tu mano para formar el equipo.</p>}
             </div>
