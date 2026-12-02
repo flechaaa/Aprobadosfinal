@@ -1,26 +1,13 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ChevronRight, Dices, Swords } from 'lucide-react';
+import { InfectGame } from './InfectGame';
 
 interface GamesScreenProps {
   onBack: () => void;
 }
 
-type InfectGameWindow = Window & {
-  htsStart?: () => void;
-};
-
 export function GamesScreen({ onBack }: GamesScreenProps) {
   const [infectSelected, setInfectSelected] = useState(false);
-
-  const startInfect = (event: SyntheticEvent<HTMLIFrameElement>) => {
-    const gameWindow = event.currentTarget.contentWindow as InfectGameWindow | null;
-    if (gameWindow) {
-      const style = gameWindow.document.createElement('style');
-      style.textContent = 'main > h1, main > .sub, #strip, .bar { display: none !important; }';
-      gameWindow.document.head.append(style);
-    }
-    gameWindow?.htsStart?.();
-  };
 
   if (infectSelected) {
     return (
@@ -39,12 +26,9 @@ export function GamesScreen({ onBack }: GamesScreenProps) {
             <h1 className="text-lg font-bold">Infect</h1>
           </div>
         </header>
-        <iframe
-          title="Juego Infect"
-          src="/infect-game.html"
-          onLoad={startInfect}
-          className="min-h-0 w-full flex-1 border-0"
-        />
+        <div className="min-h-0 w-full flex-1">
+          <InfectGame />
+        </div>
       </main>
     );
   }
